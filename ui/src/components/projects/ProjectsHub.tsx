@@ -21,6 +21,7 @@ import { SpaceCreationFlow } from "@/components/projects/SpaceCreationFlow";
 import { McpConnectDialog } from "@/components/tome/McpConnectDialog";
 import { OnboardingModal } from "@/components/tome/OnboardingModal";
 import { TourMenu } from "@/components/tour/TourStartButton";
+import { WhatsNew } from "@/components/projects/WhatsNew";
 import { HUB_CTA_CLASS } from "@/components/projects/hub-cta";
 import { OpenFgaModelRepairBanner } from "@/components/tome/OpenFgaModelRepairBanner";
 import { AskTomePlaceholder } from "@/components/tome/AskTomePlaceholder";
@@ -896,6 +897,12 @@ export function ProjectsHub() {
 
         </div>
       </section>
+
+      {/* Under the greeting, before the tabs: this is what changed, and it
+          belongs to the visit rather than to one reading of the catalogue.
+          A walkthrough started from here begins on the project tab, where
+          its first step is. */}
+      <WhatsNew onStart={() => setTab("projects")} />
 
       {/* Under the welcome rather than above the list, because they are three
           readings of the same thing and none of them is a section of the
