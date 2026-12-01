@@ -241,6 +241,28 @@ export function HomeTeam({
       icon={<Users className="h-4 w-4" />}
       count={roster?.total}
       action={settings}
+      footer={
+        roster && !failed ? (
+          <div className="flex flex-col gap-1">
+            <p className="flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {roster.steward
+                  ? `${roster.steward} can edit`
+                  : "No data steward assigned"}
+              </span>
+            </p>
+            <p className="flex items-center gap-1.5">
+              <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {roster.watchers === 1
+                  ? "1 person is following"
+                  : `${roster.watchers} people are following`}
+              </span>
+            </p>
+          </div>
+        ) : undefined
+      }
     >
       {failed ? (
         <HomeEmpty
@@ -310,25 +332,6 @@ export function HomeTeam({
               )}
             </ul>
           )}
-
-          <div className="flex flex-col gap-1 border-t pt-2.5 text-[11px] text-muted-foreground">
-            <p className="flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">
-                {roster.steward
-                  ? `${roster.steward} can edit`
-                  : "No data steward assigned"}
-              </span>
-            </p>
-            <p className="flex items-center gap-1.5">
-              <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">
-                {roster.watchers === 1
-                  ? "1 person is following"
-                  : `${roster.watchers} people are following`}
-              </span>
-            </p>
-          </div>
         </div>
       )}
     </HomeCard>

@@ -43,14 +43,18 @@ export function HomeWidgetFrame({
     isDragging,
   } = useSortable({ id: widget.id, disabled: !editing });
 
+  // The description is a sentence, so it takes the height of what was
+  // written. Every other card is a list, and a long one scrolls inside a
+  // fixed frame rather than stretching the row it shares.
+  const hugsContent = widget.id === "about";
+
   return (
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={cn(
-        // One height for every card, so a long description or a long list
-        // scrolls inside the card rather than stretching the row.
-        "relative flex h-96 min-h-0 min-w-0 flex-col overflow-hidden",
+        "relative flex min-w-0 flex-col",
+        hugsContent ? "h-auto" : "h-96 min-h-0 overflow-hidden",
         widgetWidthClass(widget.width),
         editing &&
           "rounded-lg outline-dashed outline-1 outline-offset-2 outline-border",
@@ -87,7 +91,8 @@ export function HomeWidgetFrame({
           corner link, which sits exactly where the grip has to go. */}
       <div
         className={cn(
-          "flex min-h-0 flex-1 flex-col [&>*]:min-h-0 [&>*]:flex-1",
+          "flex min-w-0 flex-col",
+          hugsContent ? "" : "min-h-0 flex-1 [&>*]:min-h-0 [&>*]:flex-1",
           editing &&
             "pointer-events-none select-none [&_[data-card-action]]:invisible",
         )}

@@ -40,6 +40,7 @@ export function HomeCard({
   icon,
   count,
   action,
+  footer,
   children,
   className,
 }: {
@@ -49,6 +50,13 @@ export function HomeCard({
   count?: number;
   /** The way through to everything this card is a window onto. */
   action?: HomeAction;
+  /**
+   * The line under the list.
+   *
+   * Kept out of the scrolling body, so it stays at the bottom of the card
+   * while the rows above it move.
+   */
+  footer?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }) {
@@ -78,6 +86,11 @@ export function HomeCard({
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-3.5 py-3">
         {children}
       </div>
+      {footer ? (
+        <div className="shrink-0 border-t bg-card px-3.5 py-2.5 text-[11px] text-muted-foreground">
+          {footer}
+        </div>
+      ) : null}
     </section>
   );
 }

@@ -46,6 +46,7 @@ export function HomeAbout({
       title="Description"
       icon={<BookOpen className="h-4 w-4" />}
       action={homeAction("Settings", settingsHref, onOpenSettings)}
+      className="h-auto"
     >
       {loading ? (
         <HomeSkeleton rows={2} />

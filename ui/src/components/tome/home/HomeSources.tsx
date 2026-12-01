@@ -168,6 +168,26 @@ export function HomeSources({
       icon={<Database className="h-4 w-4" />}
       count={total}
       action={homeAction(actionLabel ?? "Ingest", ingestHref, onOpenIngest)}
+      footer={
+        !loading && !waitingOnChildren && rows.length > 0 && reading ? (
+          <div className="flex flex-col gap-1">
+            <p className="flex items-center gap-1.5">
+              <RefreshCw className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {reading.lastRun === undefined
+                  ? "Checking for a recent ingest…"
+                  : reading.lastRun === null
+                    ? "No ingest has run yet"
+                    : `Last ingest ${formatRelativeTimeCompact(reading.lastRun.at)}, ${reading.lastRun.status.replace(/_/g, " ")}`}
+              </span>
+            </p>
+            <p className="flex items-center gap-1.5">
+              <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span className="truncate">{reading.schedule ?? "Not scheduled"}</span>
+            </p>
+          </div>
+        ) : undefined
+      }
     >
       {loading || waitingOnChildren ? (
         <HomeSkeleton />
@@ -238,28 +258,6 @@ export function HomeSources({
             From {places} {places === 1 ? "space" : "spaces"}
             {lastIngest ? `, last ingest ${formatRelativeTimeCompact(lastIngest)}` : ""}.
           </p>
-        ) : null}
-        {/* The single space's version of the same two facts, and the only
-            place on this page that says whether the list above is current. */}
-        {reading ? (
-          <div className="mt-2.5 flex shrink-0 flex-col gap-1 border-t pt-2 text-[11px] text-muted-foreground">
-            <p className="flex items-center gap-1.5">
-              <RefreshCw className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <span className="truncate">
-                {reading.lastRun === undefined
-                  ? "Checking for a recent ingest…"
-                  : reading.lastRun === null
-                    ? "No ingest has run yet"
-                    : `Last ingest ${formatRelativeTimeCompact(reading.lastRun.at)}, ${reading.lastRun.status.replace(/_/g, " ")}`}
-              </span>
-            </p>
-            <p className="flex items-center gap-1.5">
-              <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <span className="truncate">
-                {reading.schedule ?? "Not scheduled"}
-              </span>
-            </p>
-          </div>
         ) : null}
         </>
       )}
