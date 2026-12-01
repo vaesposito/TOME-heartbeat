@@ -387,6 +387,7 @@ function createSpace(init: RequestInit): Json | Response {
     onboarding: {},
     integrations: {},
     sources,
+    data_steward: undefined,
     page_count: 1,
     last_ingested_at: now,
     last_edited_at: now,
