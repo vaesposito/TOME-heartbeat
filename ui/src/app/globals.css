@@ -744,20 +744,18 @@ html[data-navigation-pending="true"] * {
   animation: pulse-glow 2s ease-in-out infinite;
 }
 
-/* The tour button breathes: the glow eases in, holds, and eases back out. */
+/* A faint breath on the tour button: easy to miss unless you are looking. */
 @keyframes tour-glow {
   0%, 100% {
     box-shadow: 0 0 0 0 hsl(var(--primary) / 0);
   }
   50% {
-    box-shadow:
-      0 0 16px 1px hsl(var(--primary) / 0.55),
-      0 0 32px 4px hsl(var(--primary) / 0.22);
+    box-shadow: 0 0 6px 0 hsl(var(--primary) / 0.14);
   }
 }
 
 .animate-tour-glow {
-  animation: tour-glow 2.6s ease-in-out infinite;
+  animation: tour-glow 4.8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
