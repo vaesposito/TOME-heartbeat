@@ -243,6 +243,12 @@ type MainView =
  * are namespaced under `wiki/` / `history/` so they can't collide with the
  * reserved `feed` / `ingest` segments.
  */
+/** Keep a prototype served under a path prefix on that prefix. */
+function addressFor(path: string): string {
+  const base = process.env.NEXT_PUBLIC_PROTOTYPE_BASE_PATH ?? "";
+  return base ? `${base}${path}` : path;
+}
+
 function viewToPath(slug: string, view: MainView): string {
   const base = `/projects/${slug}/tome`;
   switch (view.kind) {
@@ -448,7 +454,7 @@ export function TomeWiki({ slug }: { slug: string }) {
       closeProjectSidebarOnCompact();
       const url = viewToPath(slug, next);
       if (url === pathname) return;
-      const action = () => window.history.pushState(null, "", url);
+      const action = () => window.history.pushState(null, "", addressFor(url));
       if (view.kind === "settings" && hasUnsavedChanges) {
         requestDeferredAction(action);
         return;

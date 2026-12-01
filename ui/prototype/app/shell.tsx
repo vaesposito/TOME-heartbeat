@@ -10,6 +10,7 @@
  */
 
 import { SessionProvider } from "next-auth/react";
+import { usePathname } from "next/navigation";
 import * as React from "react";
 
 import { ThemeProvider } from "@/components/theme-provider";
@@ -22,8 +23,9 @@ import {
   ApplicationNavigationRail,
 } from "@/components/layout/ApplicationNavigation";
 import { TourRunner } from "@/components/tour/TourRunner";
+import { TomeWiki } from "@/components/tome/TomeWiki";
 
-import { installMockApi } from "~/mock/api";
+import { installMockApi, isSessionSpace } from "~/mock/api";
 import { USER } from "~/mock/data";
 import {
   repointRootAbsoluteAssets,
@@ -78,7 +80,80 @@ const SESSION = {
   expires: "2099-01-01T00:00:00.000Z",
 };
 
+/** The space named by a project href, ignoring the prototype's path prefix. */
+function slugIn(href: string): string | null {
+  let path = href;
+  try {
+    path = new URL(href, window.location.href).pathname;
+  } catch {
+    return null;
+  }
+  const base = process.env.NEXT_PUBLIC_PROTOTYPE_BASE_PATH ?? "";
+  if (base && (path === base || path.startsWith(`${base}/`))) {
+    path = path.slice(base.length) || "/";
+  }
+  const match = path.match(/^\/projects\/([^/]+)\/?/);
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return match[1];
+  }
+}
+
+/**
+ * A space created this visit has no exported file. Opening its link would
+ * land on the prototype's not-found page, so the shell draws the project
+ * itself and keeps the address under the prototype's prefix.
+ */
+function useCreatedSpace(): string | null {
+  const pathname = usePathname();
+  const [opened, setOpened] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    // The address first. A client navigation to a slug that was never
+    // exported can leave the router on its not-found route while the
+    // address is the space that was just created.
+    const slug = slugIn(window.location.href) ?? (pathname ? slugIn(pathname) : null);
+    setOpened(slug && isSessionSpace(slug) ? slug : null);
+  }, [pathname]);
+  React.useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const anchor = (event.target as Element | null)?.closest?.("a[href]");
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+      const slug = slugIn(anchor.href);
+      if (!slug || !isSessionSpace(slug)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const base = process.env.NEXT_PUBLIC_PROTOTYPE_BASE_PATH ?? "";
+      window.history.pushState(null, "", `${base}/projects/${encodeURIComponent(slug)}/tome/`);
+      setOpened(slug);
+    };
+    const onPop = () => {
+      const slug = slugIn(window.location.href);
+      setOpened(slug && isSessionSpace(slug) ? slug : null);
+    };
+    window.addEventListener("popstate", onPop);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, []);
+  return opened;
+}
+
 export function PrototypeShell({ children }: { children: React.ReactNode }) {
+  const created = useCreatedSpace();
   return (
     <SessionProvider session={SESSION as never} refetchInterval={0}>
       {/* The head script has normally settled the theme before this mounts,
@@ -108,7 +183,7 @@ export function PrototypeShell({ children }: { children: React.ReactNode }) {
                   <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
                     <AppHeader />
                     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                      {children}
+                      {created ? <TomeWiki slug={created} /> : children}
                     </div>
                   </div>
                   <ApplicationNavigationDrawer />

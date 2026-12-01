@@ -9,8 +9,9 @@
  *
  * Writes are accepted and kept in memory for the session, so the prototype
  * behaves like the application for the length of a visit: follow a space,
- * edit a page, create a folder, mark something read. Nothing survives a
- * reload, which is the honest thing for a prototype to do.
+ * edit a page, create a folder, mark something read. A space created here is
+ * also written to session storage, because opening it loads a new page and
+ * would otherwise forget the space it was opened to show.
  */
 
 import { pageDisplayName } from "@/lib/tome/page-names";
@@ -48,6 +49,9 @@ import {
 
 type Json = Record<string, unknown>;
 
+/** A space made during this visit, shaped like the fixtures. */
+type MadeSpace = NonNullable<ReturnType<typeof spaceBySlug>>;
+
 /** What the session has changed, for as long as the tab is open. */
 const session = {
   pages: new Map<string, Record<string, string>>(),
@@ -56,10 +60,71 @@ const session = {
   read: new Set<string>(),
   /** When a page was last written here, keyed `slug:path`. */
   written: new Map<string, string>(),
+  /** Spaces created here. A reload reads them back; see CREATED_KEY. */
+  created: [] as MadeSpace[],
+  loaded: false,
 };
 
+/** Survives the navigation that opens the space, which is a new page. */
+const CREATED_KEY = "tome.prototype.spaces";
+
+function rememberCreated(): void {
+  try {
+    sessionStorage.setItem(CREATED_KEY, JSON.stringify(session.created));
+  } catch {
+    // A window that refuses storage still holds the space until it reloads.
+  }
+}
+
+function ensureCreated(): void {
+  if (session.loaded || typeof sessionStorage === "undefined") return;
+  session.loaded = true;
+  try {
+    const raw = sessionStorage.getItem(CREATED_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed)) session.created.push(...(parsed as MadeSpace[]));
+  } catch {
+    // A stored value this build cannot read is ignored.
+  }
+}
+
+function allSpaces(): MadeSpace[] {
+  ensureCreated();
+  return [...SPACES, ...session.created];
+}
+
+function findSpace(slug: string): MadeSpace | undefined {
+  ensureCreated();
+  return session.created.find((space) => space.slug === slug) ?? spaceBySlug(slug);
+}
+
+/** Whether this visit made the space, so the shell can open it without a file. */
+export function isSessionSpace(slug: string): boolean {
+  ensureCreated();
+  return session.created.some((space) => space.slug === slug);
+}
+
 function pages(slug: string): Record<string, string> {
-  if (!session.pages.has(slug)) session.pages.set(slug, { ...pagesFor(slug) });
+  if (!session.pages.has(slug)) {
+    const made = findSpace(slug);
+    const created = session.created.some((space) => space.slug === slug);
+    session.pages.set(
+      slug,
+      created && made
+        ? {
+            "overview.md": `---
+title: Overview
+kind: dynamic
+order: 0
+updated_by: tome-agent
+---
+
+${made.description || made.title}
+`,
+          }
+        : { ...pagesFor(slug) },
+    );
+  }
   return session.pages.get(slug) as Record<string, string>;
 }
 
@@ -74,7 +139,7 @@ function pages(slug: string): Record<string, string> {
 function editedAt(slug: string, path: string): string {
   return (
     session.written.get(`${slug}:${path}`) ??
-    spaceBySlug(slug)?.last_edited_at ??
+    findSpace(slug)?.last_edited_at ??
     new Date(0).toISOString()
   );
 }
@@ -157,7 +222,7 @@ function taggedTitle(path: string, markdown: string): string {
  */
 function taggedContent(slug: string): Json[] {
   const items: Json[] = [];
-  for (const space of SPACES) {
+  for (const space of allSpaces()) {
     if (space.slug === slug) continue;
     for (const [path, markdown] of Object.entries(pages(space.slug))) {
       const count = pageSpaceTags(markdown).bySlug[slug];
@@ -181,7 +246,7 @@ function taggedContent(slug: string): Json[] {
 
 /** A space, shaped the way the child and overview routes report one. */
 function childRow(slug: string) {
-  const space = spaceBySlug(slug);
+  const space = findSpace(slug);
   return {
     slug,
     title: space?.title ?? slug,
@@ -209,7 +274,7 @@ function projects(url: URL) {
   const type = url.searchParams.get("type");
   const initiative = url.searchParams.get("initiative");
   const area = url.searchParams.get("area");
-  let found = SPACES.filter((space) =>
+  let found = allSpaces().filter((space) =>
     type ? space.type === type : space.type === "project" || space.type === "subject",
   );
   if (initiative) {
@@ -233,6 +298,105 @@ function refuse(error: string, code = "BAD_REQUEST", status = 400): Response {
     status,
     headers: { "content-type": "application/json" },
   });
+}
+
+function stringList(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string" && item.length > 0)
+    : [];
+}
+
+/** A url-safe slug, lengthened when the catalogue already has it. */
+function freshSlug(name: string): string {
+  const base =
+    name
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60) || "space";
+  const taken = new Set(allSpaces().map((space) => space.slug));
+  if (!taken.has(base)) return base;
+  let n = 2;
+  while (taken.has(`${base}-${n}`)) n += 1;
+  return `${base}-${n}`;
+}
+
+/**
+ * Create a space and remember it.
+ *
+ * The real route answers `{ project }`. The catalogue route used to answer
+ * this call too, so the dialog reported that nothing was created.
+ */
+function createSpace(init: RequestInit): Json | Response {
+  let body: Record<string, unknown> = {};
+  if (typeof init.body === "string" && init.body) {
+    try {
+      const parsed: unknown = JSON.parse(init.body);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return refuse("The request could not be read.");
+      }
+      body = parsed as Record<string, unknown>;
+    } catch {
+      return refuse("The request could not be read.");
+    }
+  }
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  if (!name) return refuse("A space needs a name.");
+  const requested = typeof body.type === "string" ? body.type : "project";
+  const type =
+    requested === "bhag" || requested === "area" || requested === "subject"
+      ? requested
+      : "project";
+  const slug = freshSlug(name);
+  const now = new Date().toISOString();
+  const teamRaw = typeof body.team_id === "string" && body.team_id ? body.team_id : "platform";
+  const teamSlug = teamRaw.replace(/^team-/, "");
+  const repos = stringList(body.github_repos);
+  const sources: MadeSpace["sources"] = {};
+  if (repos.length > 0) {
+    sources.github = {
+      repos: repos.map((repo) => ({ repo, branch: "main" })),
+    };
+  }
+  const description = typeof body.description === "string" ? body.description.trim() : "";
+  const made = {
+    _id: `space-${slug}`,
+    type,
+    slug,
+    title: name,
+    description,
+    team_id: `team-${teamSlug}`,
+    team_slug: teamSlug,
+    team_name: teamSlug.replace(/(^|-)([a-z])/g, (_m, gap: string, letter: string) =>
+      `${gap === "-" ? " " : ""}${letter.toUpperCase()}`,
+    ),
+    owner_id: USER.sub,
+    member_ids: [USER.sub],
+    domain: "example.com",
+    labels: {
+      initiatives: stringList(body.initiatives),
+      areas: stringList(body.areas),
+      functions: stringList(body.functions),
+      categories: stringList(body.categories),
+    },
+    tags: [] as string[],
+    status: "active" as const,
+    catalog: {},
+    components: [],
+    onboarding: {},
+    integrations: {},
+    sources,
+    page_count: 1,
+    last_ingested_at: now,
+    last_edited_at: now,
+    active_ingests: [],
+    created_at: now,
+    updated_at: now,
+  } satisfies MadeSpace;
+  session.created.push(made);
+  rememberCreated();
+  return { project: made };
 }
 
 /** Everything the prototype knows how to answer, in the order it is tried. */
@@ -260,7 +424,9 @@ const ROUTES: [
   [/^\/api\/platform\/health$/, () => ({ status: "ok", components: [] })],
 
   // The catalogue and its two axes.
-  [/^\/api\/projects$/, (_m, url) => projects(url)],
+  [/^\/api\/projects$/, (_m, url, init) =>
+    init.method === "POST" ? createSpace(init) : projects(url),
+  ],
   [/^\/api\/projects\/catalog$/, () => ({ entries: [], projects: [] })],
   // The connectors a space can be attached to. The settings editor and the
   // connect-sources walkthrough both read `config.steps`; an empty list
@@ -284,8 +450,8 @@ const ROUTES: [
     /^\/api\/tome\/overview$/,
     (_m, url) => ({
       summary: summaryFor("", url.searchParams.get("scope") === "for_me" ? "for_me" : "all"),
-      spaces: SPACES.map((space) => childRow(space.slug)),
-      total: SPACES.length,
+      spaces: allSpaces().map((space) => childRow(space.slug)),
+      total: allSpaces().length,
       withheld: 0,
     }),
   ],
@@ -300,7 +466,7 @@ const ROUTES: [
   [
     /^\/api\/projects\/([^/]+)$/,
     (match) => ({
-      project: spaceBySlug(decodeURIComponent(match[1])) ?? null,
+      project: findSpace(decodeURIComponent(match[1])) ?? null,
       // Settings treats a missing permission as view-only, which disables the
       // source pickers the connect-sources walkthrough is there to show.
       permissions: { can_edit: true, can_manage_steward: true },
@@ -511,7 +677,21 @@ const ROUTES: [
       provider: match[1] === "jira" ? "jira" : "github",
     }),
   ],
-  [/^\/api\/dynamic-agents\/teams$/, () => ({ teams: [] })],
+  // An array, which is what the real route puts in `data`. Wrapping it as
+  // `{ teams }` makes the create dialog treat the object as the list, throw,
+  // and leave Continue disabled because no team was chosen.
+  [
+    /^\/api\/dynamic-agents\/teams$/,
+    () =>
+      [
+        {
+          _id: "team-platform",
+          name: "Platform",
+          slug: "platform",
+          user_role: "admin",
+        },
+      ] as unknown as Json,
+  ],
   [/^\/api\/rooms$/, () => ({ rooms: [] })],
 ];
 

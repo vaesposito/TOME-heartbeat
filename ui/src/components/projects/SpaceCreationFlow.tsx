@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2, Plus, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import * as React from "react";
 
 import { ProviderLogo } from "@/components/credentials/provider-logo";
@@ -124,6 +125,7 @@ export function SpaceCreationFlow({
   defaultTeamSlug?: string;
   onCreated?: (project: ProjectDocument) => void;
 }) {
+  const router = useRouter();
   const [stepIndex, setStepIndex] = React.useState(0);
   const [draft, setDraft] = React.useState<SpaceDraft>(() => emptyDraft(placement));
   const [teams, setTeams] = React.useState<TeamPickerOption[]>([]);
@@ -274,7 +276,9 @@ export function SpaceCreationFlow({
         return;
       }
       onOpenChange(false);
-      window.location.href = `/projects/${created.slug}`;
+      // The router keeps a prototype's path prefix. Assigning `location` to
+      // `/projects/...` dropped that prefix and left the prototype entirely.
+      router.push(`/projects/${created.slug}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
       setSaving(false);
