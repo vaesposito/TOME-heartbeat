@@ -340,6 +340,10 @@ export function PopoverContent({
       const target = e.target as Node;
       if (contentRef.current?.contains(target)) return;
       if (triggerRef.current?.contains(target)) return;
+      // A walkthrough card sits outside the menu it opened. Closing on the
+      // press that asks for the next step moved the card out from under the
+      // pointer, so the bell shut and the step never changed.
+      if (target instanceof Element && target.closest("[data-tour-card]")) return;
       setOpen(false);
     };
 

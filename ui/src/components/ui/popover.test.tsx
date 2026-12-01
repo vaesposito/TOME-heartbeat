@@ -98,6 +98,39 @@ it("remeasures both the trigger and async content while open", () => {
   });
 });
 
+it("stays open when the press lands on a walkthrough card", async () => {
+  render(
+    <>
+      <Popover>
+        <PopoverTrigger asChild>
+          <button type="button">Open picker</button>
+        </PopoverTrigger>
+        <PopoverContent>
+          <p>Menu</p>
+        </PopoverContent>
+      </Popover>
+      <div data-tour-card="">
+        <button type="button">Next</button>
+      </div>
+    </>,
+  );
+
+  fireEvent.click(screen.getByRole("button", { name: "Open picker" }));
+  expect(screen.getByText("Menu")).toBeInTheDocument();
+  // The outside listener is attached on the next turn, after the opening click.
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+
+  fireEvent.mouseDown(screen.getByRole("button", { name: "Next" }));
+
+  expect(screen.getByText("Menu")).toBeInTheDocument();
+
+  fireEvent.mouseDown(document.body);
+
+  expect(screen.queryByText("Menu")).not.toBeInTheDocument();
+});
+
 it("closes on Escape and returns focus to the trigger", () => {
   render(
     <Popover>
