@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
@@ -1149,17 +1149,16 @@ export function TourRunner() {
           Skip
         </Button>
         <div className="ml-auto flex items-center gap-2">
-          {state.index > 0 && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-7 px-2.5 text-xs"
-              disabled={navigating}
-              onClick={() => request(state.index - 1)}
-            >
-              Back
-            </Button>
-          )}
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 gap-1 px-2.5 text-xs"
+            disabled={navigating || state.index === 0}
+            onClick={() => request(state.index - 1)}
+          >
+            <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+            Back
+          </Button>
           {/* Spins while the next step's page is on its way. The card itself
               does not move until it lands, so without this a step that
               crosses pages would look like a button that did nothing. */}

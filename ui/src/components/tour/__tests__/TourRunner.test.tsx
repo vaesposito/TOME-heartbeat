@@ -109,6 +109,7 @@ describe("starting a tour", () => {
     });
 
     expect(await screen.findByText("Nothing is only in one place")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Back" })).toBeDisabled();
   });
 
   it("starts nothing when asked for a tour we do not have", () => {
@@ -184,6 +185,34 @@ describe("a step reached across a page load", () => {
     );
     expect(saved.pending).toBe(1);
     expect(saved.index).toBe(0);
+  });
+
+  it("goes back to the step it just left", async () => {
+    pathname = "/projects";
+    plant(
+      "hub-tab-projects",
+      { top: 40, left: 20, width: 80, height: 28 },
+      "button",
+    );
+    window.sessionStorage.setItem(
+      TOUR_STATE_KEY,
+      JSON.stringify({
+        tour: "general",
+        index: 1,
+        subject: { slug: null, pagePath: null, otherSlug: null },
+      }),
+    );
+
+    render(<TourRunner />);
+    await screen.findByText("By project is the work, and the goals above it");
+
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    });
+
+    expect(
+      await screen.findByText("Less on the screen than you are used to"),
+    ).toBeInTheDocument();
   });
 
   it("ignores a saved request that is not a step", async () => {
