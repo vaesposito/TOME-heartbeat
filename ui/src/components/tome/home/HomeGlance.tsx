@@ -10,7 +10,11 @@ import {
   HomeSkeleton,
   homeAction,
 } from "@/components/tome/home/HomeCard";
-import { parseStandup, plainStandupHeadline } from "@/lib/tome/standup";
+import {
+  formatGlanceSection,
+  parseStandup,
+  plainStandupHeadline,
+} from "@/lib/tome/standup";
 
 /**
  * How the project is doing, in its own words.
@@ -68,9 +72,9 @@ export function HomeGlance({
     [markdown],
   );
   const headline = standup ? plainStandupHeadline(standup.headline) : "";
-  const progress = standup?.progress?.trim() ?? "";
-  const blockers = standup?.blockers?.trim() ?? "";
-  const upNext = standup?.upNext?.trim() ?? "";
+  const progress = standup?.progress ? formatGlanceSection(standup.progress) : "";
+  const blockers = standup?.blockers ? formatGlanceSection(standup.blockers) : "";
+  const upNext = standup?.upNext ? formatGlanceSection(standup.upNext) : "";
   const anything = Boolean(
     headline || progress || blockers || upNext || standup?.fallback,
   );
@@ -100,7 +104,7 @@ export function HomeGlance({
           )}
         />
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           {headline ? (
             <p className="text-sm font-medium leading-snug">{headline}</p>
           ) : (
@@ -182,7 +186,7 @@ function GlanceSection({
         // Tight, and the bullet markers go: inside a card this narrow the
         // markers cost a column of width and the lines are plainly a list
         // without them.
-        className="text-xs [&_li]:leading-relaxed [&_ul]:list-none [&_ul]:space-y-1 [&_ul]:pl-0 [&_p]:leading-relaxed"
+        className="whitespace-pre-wrap text-xs [&_li]:my-1.5 [&_li]:leading-6 [&_p]:mb-2 [&_p]:leading-6 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-4"
         onInternalLink={onNavigate}
       />
     </div>

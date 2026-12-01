@@ -12,6 +12,36 @@ export interface StandupSections {
 const MIN_HEADLINE_SENTENCE_LENGTH = 20;
 const MAX_HEADLINE_LENGTH = 120;
 
+/**
+ * How much of one At a glance section the card shows.
+ *
+ * The standup page keeps the whole report. The card is a recap, and a
+ * section past this length is the part a reader opens the standup to finish.
+ */
+export const GLANCE_MAX_CHARS = 280;
+
+/**
+ * Turn a standup section into lines the card can show.
+ *
+ * Bullets written on one line (`done this - done that`) become their own
+ * lines, blank lines are kept, and anything past `maxChars` stops on a word.
+ */
+export function formatGlanceSection(
+  content: string,
+  maxChars: number = GLANCE_MAX_CHARS,
+): string {
+  const lines = content
+    .replace(/\r\n/g, "\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/([^\n])\s+[-*•]\s+/g, "$1\n- ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  if (lines.length <= maxChars) return lines;
+  const boundary = lines.lastIndexOf(" ", maxChars);
+  const end = boundary >= Math.floor(maxChars * 0.6) ? boundary : maxChars;
+  return `${lines.slice(0, end).replace(/[\s,;:]+$/u, "")}…`;
+}
+
 export function plainStandupHeadline(headline: string): string {
   return headline
     .replace(/^#{1,6}\s+/, "")

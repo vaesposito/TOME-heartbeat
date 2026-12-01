@@ -1,4 +1,6 @@
 import {
+  formatGlanceSection,
+  GLANCE_MAX_CHARS,
   parseStandup,
   plainStandupHeadline,
   summarizeStandupHeadline,
@@ -114,5 +116,22 @@ describe("summarizeStandupHeadline", () => {
     const summarized = summarizeStandupHeadline("update ".repeat(60));
     expect(summarized.endsWith("…")).toBe(true);
     expect(summarized.length).toBeLessThanOrEqual(121);
+  });
+});
+
+describe("formatGlanceSection", () => {
+  it("puts inline bullets on their own lines and stops at the character limit", () => {
+    const formatted = formatGlanceSection(
+      "Shipped the cache key - published the timings - started eviction",
+      40,
+    );
+    expect(formatted).toContain("\n- ");
+    expect(formatted.endsWith("…")).toBe(true);
+    expect(formatted.length).toBeLessThanOrEqual(41);
+  });
+
+  it("keeps a short section whole, including its line breaks", () => {
+    const section = "First line.\n\nSecond line.";
+    expect(formatGlanceSection(section, GLANCE_MAX_CHARS)).toBe(section);
   });
 });

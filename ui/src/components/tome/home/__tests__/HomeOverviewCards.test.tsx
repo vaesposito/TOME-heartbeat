@@ -236,4 +236,17 @@ describe("HomeSources reading", () => {
     render(<HomeSources sources={sources} ingestHref="/ingest" />);
     expect(screen.queryByText("Not scheduled")).not.toBeInTheDocument();
   });
+
+  it("opens a source in a new tab", () => {
+    render(
+      <HomeSources
+        sources={{ github: { repos: [{ repo: "example-org/example-repo" }] } }}
+        ingestHref="/ingest"
+      />,
+    );
+    const link = screen.getByRole("link", { name: /example-org\/example-repo/ });
+    expect(link).toHaveAttribute("href", "https://github.com/example-org/example-repo");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link.className).toContain("underline");
+  });
 });

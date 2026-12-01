@@ -43,7 +43,7 @@ export function HomeAbout({
 
   return (
     <HomeCard
-      title="About"
+      title="Description"
       icon={<BookOpen className="h-4 w-4" />}
       action={homeAction("Settings", settingsHref, onOpenSettings)}
     >

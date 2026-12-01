@@ -249,14 +249,26 @@ function emailFor(name: string): string {
 function space(seed: SpaceSeed) {
   const sources: Record<string, unknown> = {};
   if (seed.repos?.length) {
-    sources.github = { repos: seed.repos.map((repo) => ({ repo, branch: "main" })) };
+    sources.github = {
+      repos: seed.repos.map((repo) => ({ repo, branch: "main" })),
+    };
   }
   if (seed.spaces?.length) {
-    sources.confluence = { spaces: seed.spaces.map((key) => ({ key, title: key })) };
+    sources.confluence = {
+      spaces: seed.spaces.map((key) => ({
+        key,
+        title: key,
+        base_url: "https://example.atlassian.net",
+      })),
+    };
   }
   if (seed.rooms?.length) {
     sources.webex = {
-      rooms: seed.rooms.map((title, index) => ({ id: `room-${index}`, title })),
+      rooms: seed.rooms.map((title, index) => ({
+        id: `room-${index}`,
+        title,
+        url: `https://example.com/webex/${encodeURIComponent(title)}`,
+      })),
     };
   }
 
@@ -419,6 +431,50 @@ updated_by: avery.quinn@example.com
 ## Not now
 
 - Windows runners. Nothing in the fleet needs them yet.
+
+## Milestones
+
+| Milestone | Target (Qtr / Month) | Outcome & Success Signal | MM/MS | Owner | Status |
+| --- | --- | --- | --- | --- | --- |
+| Size-based cache eviction | Q2 FY26 | Manual sweeps stop | MM | Avery Quinn | In progress |
+| Per-service verify budgets | Q3 FY26 | One slow suite cannot hold the queue | MS | Sam Okafor | Not started |
+`,
+    "standup.md": `---
+title: Standup
+kind: report
+order: -10
+updated_by: tome-agent
+---
+
+## Headline
+Cache eviction is the only thing still on the critical path.
+
+## Progress
+- The lockfile, the toolchain and the build inputs are the whole of the cache key now, which is what made first builds on a branch a miss for a fortnight. - Size-based eviction replaced the manual sweep on the shared runners, and the timings are published to the platform dashboard so a slow suite is visible before it holds the queue.
+
+## Asks / Blockers
+- Vendored dependencies are still not reproducible across runners, and the decision has no owner after a week.
+
+## Up next
+- Per-service verify budgets, so one slow suite cannot hold the queue. - Opt-in build provenance for the services that asked for it.
+`,
+    "charter.md": `---
+title: Charter
+kind: stable
+order: -5
+updated_by: avery.quinn@example.com
+---
+
+## Why this exists
+
+One pipeline, so a service cannot quietly grow a second one.
+
+## KPIs
+
+| Metric | Baseline | Target | Time frame |
+| --- | --- | --- | --- |
+| Median build | 18 min | 8 min | Q3 FY26 |
+| Cache hit rate | 41% | 80% | Q2 FY26 |
 `,
     "decisions/cache-key.md": `---
 title: What goes into a cache key

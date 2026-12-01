@@ -634,7 +634,7 @@ export function ProjectHomeView({
       />
       {editing && customizeBar}
 
-      {/* Three columns on a wide window, one on a narrow one, where the same
+      {/* Two columns on a wide window, one on a narrow one, where the same
           order becomes a single column. The cards carry their own widths, so
           a card keeps its share of the page wherever it is moved to. */}
       <DndContext
@@ -643,7 +643,7 @@ export function ProjectHomeView({
         onDragEnd={onDragEnd}
       >
         <SortableContext items={shown} strategy={rectSortingStrategy}>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {shown.map((id) => {
               const widget = TOME_HOME_WIDGETS.find((entry) => entry.id === id);
               if (!widget) return null;

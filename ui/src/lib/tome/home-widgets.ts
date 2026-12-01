@@ -44,7 +44,13 @@ export interface TomeHomeWidget {
   id: TomeHomeWidgetId;
   /** Names the card in the controls that move and hide it. */
   label: string;
-  /** Columns on a wide window, of three. */
+  /**
+   * Columns on a wide window, of two.
+   *
+   * `1` is half a row. `2` fills the row. The home used to be three columns,
+   * which is why a full-width card was once `3`; that value still fills the
+   * row, so an arrangement saved before the page became pairs still lines up.
+   */
   width: 1 | 2 | 3;
   /**
    * The kinds of entity this card says anything about. Omitted means all of
@@ -77,55 +83,40 @@ export interface TomeHomeWidget {
  */
 export const TOME_HOME_WIDGETS: readonly TomeHomeWidget[] = [
   // First, because it answers "what is this" and every other card assumes a
-  // reader who already knows. Whole-width so a description written as prose
+  // reader who already knows. A full row, so a description written as prose
   // is read as prose rather than down a column.
-  { id: "about", label: "About", width: 3 },
-  { id: "ask", label: "Ask the agent", width: 3 },
-  { id: "attention", label: "Needs attention", width: 2, workspace: true },
+  { id: "about", label: "Description", width: 2 },
+  // The recap beside the one notification that can be waiting on the reader.
+  // Equal halves: the glance is the long read, and a second notification
+  // card on the same row makes the page a feed again.
+  { id: "glance", label: "At a glance", width: 1 },
+  { id: "attention", label: "Needs attention", width: 1, workspace: true },
+  { id: "team", label: "Team", width: 1, workspace: true },
+  { id: "sources", label: "Sources", width: 1, workspace: true },
+  // A pair, and only meaningful once a roadmap or a charter has named
+  // something. Empty, they still sit together rather than borrowing a
+  // neighbour from the next row.
+  { id: "milestones", label: "Milestones", width: 1 },
+  { id: "kpis", label: "KPIs", width: 1 },
+  // Pages that point here, beside the week's own record.
+  { id: "related", label: "Related content", width: 1 },
+  { id: "changes", label: "Changed this week", width: 1 },
+  { id: "ask", label: "Ask the agent", width: 2 },
   { id: "tagged", label: "Tagged for you", width: 1, workspace: true },
-  // The space's own record and the questions it is still carrying, as one
-  // row. Neither has an answer with no single space in view: there is no
-  // workspace-wide feed, and decisions roll up from a space, not from all of
-  // them.
-  { id: "changes", label: "Changed this week", width: 2 },
   { id: "decisions", label: "Open decisions", width: 1 },
-  { id: "updates", label: "Latest updates", width: 3, workspace: true },
+  { id: "updates", label: "Latest updates", width: 2, workspace: true },
   {
     id: "children",
     label: "Areas & projects",
-    width: 3,
+    width: 2,
     kinds: ["bhag", "area"],
     workspace: true,
   },
-  // Beside the card for what is below, because the two are one question read
-  // in opposite directions. Left out at the top of the tree: there is nothing
-  // above a BHAG, and a permanently empty card reads as something broken
-  // rather than something inapplicable.
-  //
-  // Whole-width, as every card that only some kinds of space get has to be:
-  // the page is three columns and the shipped set fills whole rows of them,
-  // so a card present for two kinds and absent for the third can only leave
-  // that true if it is a row of its own. It reads across anyway — a trail is
-  // a path, not a list.
-  { id: "partof", label: "Part of", width: 3, kinds: ["project", "area"] },
-  // Closing the band about how this space is attached to others: "Part of"
-  // reads up the tree, this reads sideways at the spaces that have pointed
-  // here. Sources answers the same shape of question about knowledge coming
-  // in, but it is a column in the last band and this is a list of pages in
-  // other wikis, which needs the width to name both the page and its space.
-  //
-  // Whole-width for the reason the band above it is: the page is three
-  // columns and the shipped set fills whole rows of them, so a card of width
-  // one added to that set would leave a row of one wherever it landed.
-  //
-  // No `workspace`, because the card is about what tags *this* space and
-  // there is no this space when every space is in view.
-  { id: "related", label: "Related content", width: 3 },
-  { id: "glance", label: "At a glance", width: 2 },
-  { id: "milestones", label: "Milestones", width: 1 },
-  { id: "team", label: "Team", width: 1, workspace: true },
-  { id: "sources", label: "Sources", width: 1, workspace: true },
-  { id: "kpis", label: "KPIs", width: 1 },
+  // Left out at the top of the tree: there is nothing above a BHAG, and a
+  // permanently empty card reads as something broken. A full row, because a
+  // trail is a path and the page is two columns — a half-width card present
+  // for two kinds and absent for the third would leave a hole.
+  { id: "partof", label: "Part of", width: 2, kinds: ["project", "area"] },
 ];
 
 const DEFAULT_ORDER: readonly TomeHomeWidgetId[] = TOME_HOME_WIDGETS.map(
@@ -161,10 +152,9 @@ export function widgetAppliesTo(
   return !widget.kinds || widget.kinds.includes(scope);
 }
 
-/** Tailwind's share of the three columns, on windows wide enough to have them. */
+/** Tailwind's share of the two columns, on windows wide enough to have them. */
 export function widgetWidthClass(width: 1 | 2 | 3): string {
-  if (width === 3) return "lg:col-span-3";
-  if (width === 2) return "lg:col-span-2";
+  if (width >= 2) return "lg:col-span-2";
   return "";
 }
 

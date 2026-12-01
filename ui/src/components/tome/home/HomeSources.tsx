@@ -207,7 +207,7 @@ export function HomeSources({
                         href={item.href}
                         target="_blank"
                         rel="noreferrer noopener"
-                        className="group flex min-w-0 items-center gap-1 text-xs text-foreground/80 transition-colors hover:text-foreground"
+                        className="group flex min-w-0 items-center gap-1 text-xs text-foreground/80 underline decoration-foreground/40 underline-offset-2 transition-colors hover:text-foreground hover:decoration-foreground"
                       >
                         <span className="min-w-0 truncate">{item.label}</span>
                         <ArrowUpRight

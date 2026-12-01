@@ -49,11 +49,11 @@ describe("visibleWidgets", () => {
   it("gives a card nobody has arranged its place beside its neighbour", () => {
     // A reader who arranged the page before "milestones" existed: it is in
     // neither list, so it is new rather than unwanted, and belongs after the
-    // card it ships behind.
+    // card it ships behind, which is Sources.
     const arranged = DEFAULTS.filter((id) => id !== "milestones");
     const shown = visibleWidgets(layout(arranged));
     expect(shown).toHaveLength(DEFAULTS.length);
-    expect(shown[shown.indexOf("milestones") - 1]).toBe("glance");
+    expect(shown[shown.indexOf("milestones") - 1]).toBe("sources");
   });
 
   it("puts a card with nothing shipped ahead of it at the front, not the back", () => {
@@ -88,11 +88,11 @@ describe("withHidden and withShown", () => {
     // Drag the last card to the front, with "tagged" still put away.
     const dragged = [shown[shown.length - 1], ...shown.slice(0, -1)];
     const after = withShown(withOrder(away, dragged), "tagged");
-    expect(visibleWidgets(after)[0]).toBe("kpis");
+    expect(visibleWidgets(after)[0]).toBe("partof");
     expect(visibleWidgets(after)).toContain("tagged");
     // Still behind the card it was behind, rather than back at the front.
     const order = visibleWidgets(after);
-    expect(order[order.indexOf("tagged") - 1]).toBe("attention");
+    expect(order[order.indexOf("tagged") - 1]).toBe("ask");
   });
 
   it("hiding twice is hiding once", () => {
@@ -163,17 +163,17 @@ describe("the registry", () => {
   });
 
   it("gives a card the same share of the page wherever it sits", () => {
-    expect(widgetWidthClass(3)).toBe("lg:col-span-3");
+    expect(widgetWidthClass(3)).toBe("lg:col-span-2");
     expect(widgetWidthClass(2)).toBe("lg:col-span-2");
     expect(widgetWidthClass(1)).toBe("");
   });
 
-  it("fills whole rows of three, for every kind of space", () => {
+  it("fills whole rows of two, for every kind of space", () => {
     for (const kind of ["project", "bhag", "area"] as const) {
       const total = TOME_HOME_WIDGETS.filter((w) =>
         widgetAppliesTo(w.id, kind),
-      ).reduce((sum, w) => sum + w.width, 0);
-      expect(total % 3).toBe(0);
+      ).reduce((sum, w) => sum + (w.width === 1 ? 1 : 2), 0);
+      expect(total % 2).toBe(0);
     }
   });
 });
@@ -259,11 +259,11 @@ describe("the workspace scope", () => {
     // wiki to be about.
     expect(visibleWidgets(DEFAULT_TOME_HOME_LAYOUT, "workspace")).toEqual([
       "attention",
+      "team",
+      "sources",
       "tagged",
       "updates",
       "children",
-      "team",
-      "sources",
     ]);
   });
 

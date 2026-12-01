@@ -329,7 +329,7 @@ export function WorkspaceOverview() {
 
       <DndContext sensors={sensors} onDragEnd={onDragEnd}>
         <SortableContext items={[...shown]} strategy={rectSortingStrategy}>
-          <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
             {shown.map((id) => {
               const widget = TOME_HOME_WIDGETS.find(
                 (entry) => entry.id === id,

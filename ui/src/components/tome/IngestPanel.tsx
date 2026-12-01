@@ -108,6 +108,7 @@ interface ProjectSources {
     slug?: string;
     id?: string;
     title?: string;
+    url?: string;
     credential_mode?: WebexCredentialMode;
   }>;
   myagent_connectors?: unknown;
@@ -204,6 +205,31 @@ function savedConfluenceScopes(s: Partial<ProjectSources>): ConfluencePageScope[
   return legacyScope ? [legacyScope] : [];
 }
 
+function githubSourceItem(repo: unknown): SourceItem {
+  const raw =
+    typeof repo === "string"
+      ? repo
+      : repo && typeof repo === "object"
+        ? String(
+            (repo as { full_name?: string; repo?: string; name?: string }).full_name ||
+              (repo as { repo?: string }).repo ||
+              (repo as { name?: string }).name ||
+              "",
+          )
+        : "";
+  const trimmed = raw.trim();
+  if (/^https?:\/\/github\.com\//i.test(trimmed)) {
+    const slug = trimmed.replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/, "");
+    return { label: slug || trimmed, href: trimmed };
+  }
+  if (/^https?:\/\//i.test(trimmed)) return { label: trimmed, href: trimmed };
+  const slug = trimmed.replace(/^github\.com\//i, "").replace(/\.git$/, "");
+  return {
+    label: slug || trimmed,
+    href: /^[\w.-]+\/[\w.-]+$/.test(slug) ? `https://github.com/${slug}` : undefined,
+  };
+}
+
 export function sourcesFromProject(s: Partial<ProjectSources>): SourceRow[] {
   const rows: SourceRow[] = [];
   if (s.sharepoint_documents?.length) {
@@ -213,16 +239,45 @@ export function sourcesFromProject(s: Partial<ProjectSources>): SourceRow[] {
           ? `${document.selected_item_ids ? `Folder · ${document.selected_item_ids.length} initially selected file(s)${document.excluded_item_ids ? " + future additions" : " · previously saved fixed selection"}` : "Previously attached folder · All direct PDF/PPTX files"} · Runs as: configured SharePoint application`
           : "Runs as: configured SharePoint application" })) });
   }
-  const repos = Array.isArray(s.repos) ? s.repos.filter(Boolean) : [];
+  const githubBag = (s as { github?: { repos?: unknown[] } }).github;
+  const repos = (Array.isArray(s.repos) && s.repos.length
+    ? s.repos
+    : Array.isArray(githubBag?.repos)
+      ? githubBag.repos
+      : []
+  ).filter(Boolean);
   if (repos.length > 0) {
     rows.push({
       kind: "github",
       label: "GitHub",
-      items: repos.map((repo) => ({ label: repo })),
+      items: repos.map((repo) => githubSourceItem(repo)),
       connectorKey: "github",
     });
   }
-  const confluenceSpaces = Array.isArray(s.confluence_spaces) ? s.confluence_spaces : [];
+  const confluenceBag = (
+    s as {
+      confluence?: {
+        spaces?: Array<ConfluenceSpaceSource | { key?: string; title?: string; base_url?: string }>;
+      };
+    }
+  ).confluence;
+  const listedSpaces =
+    Array.isArray(s.confluence_spaces) && s.confluence_spaces.length
+      ? s.confluence_spaces
+      : Array.isArray(confluenceBag?.spaces)
+        ? confluenceBag.spaces
+        : [];
+  const confluenceSpaces = listedSpaces.map((space) => {
+    const loose = space as ConfluenceSpaceSource & { key?: string; title?: string };
+    const spaceKey = loose.space_key || loose.key || "";
+    return {
+      ...loose,
+      slug: loose.slug || spaceKey.toLowerCase(),
+      name: loose.name || loose.title || spaceKey,
+      space_key: spaceKey,
+      base_url: loose.base_url,
+    };
+  });
   if (confluenceSpaces.length > 0) {
     rows.push({
       kind: "confluence",
@@ -267,7 +322,13 @@ export function sourcesFromProject(s: Partial<ProjectSources>): SourceRow[] {
       connectorKey: "atlassian",
     });
   }
-  const rooms = Array.isArray(s.webex_rooms) ? s.webex_rooms : [];
+  const webexBag = (s as { webex?: { rooms?: ProjectSources["webex_rooms"] } }).webex;
+  const rooms =
+    Array.isArray(s.webex_rooms) && s.webex_rooms.length
+      ? s.webex_rooms
+      : Array.isArray(webexBag?.rooms)
+        ? webexBag.rooms
+        : [];
   const roomLabels = rooms
     .map((r) => r.name || r.title || r.room_id || r.id || "")
     .filter(Boolean);
@@ -275,8 +336,16 @@ export function sourcesFromProject(s: Partial<ProjectSources>): SourceRow[] {
     rows.push({
       kind: "webex",
       label: "Webex",
-      items: rooms.map((room) => ({ label: room.name || room.title || room.room_id || room.id || "",
-        room_id: room.room_id || room.id, webexMode: room.credential_mode ?? s.webex_credential_mode ?? "personal" })),
+      items: rooms.map((room) => {
+        const label = room.name || room.title || room.room_id || room.id || "";
+        const url = "url" in room && typeof room.url === "string" ? room.url : undefined;
+        return {
+          label,
+          href: url,
+          room_id: room.room_id || room.id,
+          webexMode: room.credential_mode ?? s.webex_credential_mode ?? "personal",
+        };
+      }),
       connectorKey: "webex",
     });
   }

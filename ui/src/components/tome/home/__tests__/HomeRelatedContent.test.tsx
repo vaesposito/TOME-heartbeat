@@ -156,11 +156,11 @@ describe("HomeRelatedContent", () => {
     expect(screen.queryByText(/mention/i)).not.toBeInTheDocument();
   });
 
-  it("is registered as a card of its own, beside what this space is part of", () => {
+  it("is registered as a card of its own, beside the week's changes", () => {
     const ids = TOME_HOME_WIDGETS.map((widget) => widget.id);
 
     expect(widgetLabel("related")).toBe("Related content");
     expect(widgetLabel("tagged")).toBe("Tagged for you");
-    expect(ids[ids.indexOf("related") - 1]).toBe("partof");
+    expect(ids[ids.indexOf("related") + 1]).toBe("changes");
   });
 });
