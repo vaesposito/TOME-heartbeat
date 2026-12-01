@@ -59,7 +59,7 @@ export const TOURS: readonly Tour[] = [
     id: "editing",
     category: "pages",
     name: "Writing a page",
-    blurb: "Making one, connecting it, who hears about it, and whose page it is.",
+    blurb: "The page type and its custom prompt, then who hears about it and where it is tagged.",
     steps: EDITING_TOUR,
   },
   {

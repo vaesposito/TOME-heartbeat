@@ -305,7 +305,9 @@ describe("borrowing something to show", () => {
     });
 
     await waitFor(() =>
-      expect(push).toHaveBeenCalledWith("/projects/example-project/tome/wiki"),
+      expect(push).toHaveBeenCalledWith(
+        "/projects/example-project/tome/wiki/charter.md",
+      ),
     );
   });
 });
@@ -1155,11 +1157,9 @@ describe("a panel a whole walkthrough is inside", () => {
 });
 
 describe("a walkthrough that asks rather than presses", () => {
-  it("rings New page without pressing it, then opens a page", async () => {
-    // Making a page is the reader's own press: the tour rings New page and
-    // leaves it alone, because a page it made would be theirs to delete.
-    // The next step is about a page that is open, so it goes to one the
-    // space already has.
+  it("opens a page the space already has, and leaves New page unpressed", async () => {
+    // The tour starts on the page type. It borrows a page rather than making
+    // one, so New page is never pressed on the way there.
     const pressed = jest.fn();
     const button = plant(
       "wiki-new-page",
@@ -1172,19 +1172,12 @@ describe("a walkthrough that asks rather than presses", () => {
       TOUR_STATE_KEY,
       JSON.stringify({
         tour: "editing",
-        index: EDITING_TOUR.findIndex((step) => step.id === "new"),
+        index: 0,
         subject: { slug: "example-project", pagePath: "charter.md" },
       }),
     );
 
     render(<TourRunner />);
-
-    await screen.findByTestId("tour-spotlight");
-    expect(pressed).not.toHaveBeenCalled();
-
-    act(() => {
-      fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    });
 
     await waitFor(() =>
       expect(push).toHaveBeenCalledWith(
@@ -1192,6 +1185,7 @@ describe("a walkthrough that asks rather than presses", () => {
       ),
     );
     expect(pressed).not.toHaveBeenCalled();
+    expect(EDITING_TOUR[0]?.id).toBe("kind");
   });
 });
 
@@ -1243,7 +1237,7 @@ describe("a page the lookup could not find", () => {
     });
 
     await waitFor(() =>
-      expect(push).toHaveBeenCalledWith("/projects/project-8/tome/wiki"),
+      expect(push).toHaveBeenCalledWith("/projects/project-8/tome/wiki/charter.md"),
     );
   });
 });
@@ -1282,7 +1276,9 @@ describe("the projects the reader watches", () => {
     });
 
     await waitFor(() =>
-      expect(push).toHaveBeenCalledWith("/projects/example-watched/tome/wiki"),
+      expect(push).toHaveBeenCalledWith(
+        "/projects/example-watched/tome/wiki/charter.md",
+      ),
     );
   });
 });

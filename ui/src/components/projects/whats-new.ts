@@ -74,7 +74,8 @@ export const WHATS_NEW: readonly WhatsNewGroup[] = [
       {
         id: "editing",
         title: "Writing a page",
-        detail: "Making a page opens the editor on a real page.",
+        detail:
+          "Page type and the custom prompt come first, then notifications and tagging.",
         tourId: "editing",
       },
       {
