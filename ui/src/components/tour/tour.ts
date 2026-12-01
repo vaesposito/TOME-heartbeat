@@ -41,7 +41,11 @@ export type TourAnchor =
   | "ask-history"
   | "ask-new-window"
   | "home-ask"
-  | "webex-settings";
+  | "webex-settings"
+  | "sources-tab"
+  | "sources-connect"
+  | "sources-run"
+  | "ingest-run";
 
 /**
  * What a tour had to look up before it could run.

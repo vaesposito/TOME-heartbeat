@@ -262,7 +262,21 @@ const ROUTES: [
   // The catalogue and its two axes.
   [/^\/api\/projects$/, (_m, url) => projects(url)],
   [/^\/api\/projects\/catalog$/, () => ({ entries: [], projects: [] })],
-  [/^\/api\/projects\/onboarding-config$/, () => ({ steps: [], required: [] })],
+  // The connectors a space can be attached to. The settings editor and the
+  // connect-sources walkthrough both read `config.steps`; an empty list
+  // leaves Sources saying nothing is configured and hides Run ingest.
+  [
+    /^\/api\/projects\/onboarding-config$/,
+    () => ({
+      config: {
+        steps: [
+          { provider: "source", source: "github" },
+          { provider: "source", source: "confluence" },
+          { provider: "source", source: "webex" },
+        ],
+      },
+    }),
+  ],
   [/^\/api\/projects\/source-options$/, () => ({ options: [] })],
   [/^\/api\/tome\/admin$/, () => ({ is_admin: true, admins: [USER.email] })],
   [/^\/api\/tome\/preferences\/bhag-order$/, () => ({ order: [] })],
@@ -285,7 +299,12 @@ const ROUTES: [
   ],
   [
     /^\/api\/projects\/([^/]+)$/,
-    (match) => ({ project: spaceBySlug(decodeURIComponent(match[1])) ?? null }),
+    (match) => ({
+      project: spaceBySlug(decodeURIComponent(match[1])) ?? null,
+      // Settings treats a missing permission as view-only, which disables the
+      // source pickers the connect-sources walkthrough is there to show.
+      permissions: { can_edit: true, can_manage_steward: true },
+    }),
   ],
 
   // Which spaces are followed, and what has arrived from them.

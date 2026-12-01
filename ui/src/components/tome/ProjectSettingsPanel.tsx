@@ -932,7 +932,11 @@ export function ProjectSettingsPanel({
                       Projects
                     </TabsTrigger>
                   )}
-                  <TabsTrigger value="sources" className={SETTINGS_TAB_TRIGGER_CLASS}>
+                  <TabsTrigger
+                    value="sources"
+                    className={SETTINGS_TAB_TRIGGER_CLASS}
+                    data-tour="sources-tab"
+                  >
                     Sources
                   </TabsTrigger>
                   <TabsTrigger value="models" className={SETTINGS_TAB_TRIGGER_CLASS}>
@@ -1511,14 +1515,16 @@ export function ProjectSettingsPanel({
                     </p>
                   ) : (
                     <>
-                      <AutosavingSourcesEditor
-                        slug={slug}
-                        kinds={shownSourceKinds}
-                        value={sources}
-                        onChange={setSources}
-                        onSaved={onSaved}
-                        onDirtyChange={setSourcesDirty}
-                      />
+                      <div data-tour="sources-connect">
+                        <AutosavingSourcesEditor
+                          slug={slug}
+                          kinds={shownSourceKinds}
+                          value={sources}
+                          onChange={setSources}
+                          onSaved={onSaved}
+                          onDirtyChange={setSourcesDirty}
+                        />
+                      </div>
                       {onOpenIngest && (
                         <div className="flex flex-col gap-3 rounded-lg border border-primary/25 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
                           <div>
@@ -1536,6 +1542,7 @@ export function ProjectSettingsPanel({
                             size="sm"
                             onClick={onOpenIngest}
                             className="shrink-0"
+                            data-tour="sources-run"
                           >
                             <RefreshCw className="h-3.5 w-3.5" />
                             {isSynthesized ? "Ingest & synthesize" : "Run ingest"}

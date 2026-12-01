@@ -1443,6 +1443,7 @@ export function IngestPanel({
                 <>
                   <ViewOnlyTooltip viewOnly={!canEdit}>
                     <Button
+                      data-tour="ingest-run"
                       onClick={() => void start()}
                       disabled={!canEdit || starting || compacting || inProgress || Boolean(reviewRun)}
                       title={
@@ -1494,6 +1495,7 @@ export function IngestPanel({
               ) : (
                 <ViewOnlyTooltip viewOnly={!canEdit}>
                   <Button
+                    data-tour="ingest-run"
                     onClick={() => void (action === "compact" ? compact() : start())}
                     disabled={
                       !canEdit ||

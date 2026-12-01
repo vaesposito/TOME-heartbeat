@@ -10,9 +10,10 @@
 import { findTour, TOURS } from "../tour-catalog";
 
 describe("the catalogue", () => {
-  it("offers the five walkthroughs, each with something to show", () => {
+  it("offers each walkthrough, with something to show", () => {
     expect(TOURS.map((tour) => tour.id)).toEqual([
       "general",
+      "sources",
       "editing",
       "notifications",
       "linking",

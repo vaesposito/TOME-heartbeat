@@ -80,6 +80,7 @@ export function SettingsGroupNav({
               type="button"
               role="tab"
               aria-selected={isOpen}
+              data-tour={group.id === "sources" ? "sources-tab" : undefined}
               // Opening a group shows its first subtab, because a group is a
               // heading rather than a page of its own.
               onClick={() => subtabs[0] && onSelect(group, subtabs[0])}

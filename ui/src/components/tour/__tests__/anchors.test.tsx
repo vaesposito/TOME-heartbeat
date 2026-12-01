@@ -13,6 +13,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 
 import { AskTomePlaceholder } from "@/components/tome/AskTomePlaceholder";
 import { FunctionsView } from "@/components/projects/FunctionsView";
+import { SettingsGroupNav } from "@/components/tome/SettingsGroupNav";
 import { HubTabs } from "@/components/projects/HubTabs";
 import { PageSpaceTags } from "@/components/tome/PageSpaceTags";
 import { PanelShell } from "@/components/tome/PanelHeader";
@@ -71,6 +72,28 @@ describe("the digest", () => {
     // bigger than the window.
     expect(anchored("hub-digest-configure")).not.toContainElement(
       screen.getByRole("heading", { name: "Digest" }),
+    );
+  });
+});
+
+describe("connecting a space's sources", () => {
+  it("is anchored on the Sources section, not on a connector inside it", () => {
+    render(
+      <SettingsGroupNav
+        activeGroup="sources"
+        activeTab="sources"
+        activeFocus="github"
+        container={false}
+        sourceKinds={["github", "confluence", "webex"]}
+        onSelect={jest.fn()}
+      />,
+    );
+
+    expect(anchored("sources-tab")).toBe(
+      screen.getByRole("tab", { name: "Sources" }),
+    );
+    expect(screen.getByRole("tab", { name: "GitHub" })).not.toHaveAttribute(
+      "data-tour",
     );
   });
 });

@@ -60,7 +60,7 @@ export function TourStartButton({
  * Asking which tour before starting one, rather than running a single tour
  * of everything: most people arrive wanting one thing, and twenty steps to
  * reach it is a toll rather than a tour. Each entry says what it covers, so
- * the choice can be made without taking all five.
+ * the choice can be made without taking all of them.
  */
 export function TourMenu({
   label = "Take a tour",

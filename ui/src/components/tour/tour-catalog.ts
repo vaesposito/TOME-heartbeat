@@ -3,6 +3,7 @@ import { EDITING_TOUR } from "@/components/tour/editing-tour";
 import { GENERAL_TOUR } from "@/components/tour/general-tour";
 import { LINKING_TOUR } from "@/components/tour/linking-tour";
 import { NOTIFICATION_TOUR } from "@/components/tour/notification-tour";
+import { SOURCES_TOUR } from "@/components/tour/sources-tour";
 import type { Tour } from "@/components/tour/tour";
 
 /**
@@ -22,6 +23,12 @@ export const TOURS: readonly Tour[] = [
     name: "Getting around",
     blurb: "How little there is, both ways of reading it, and what a space holds.",
     steps: GENERAL_TOUR,
+  },
+  {
+    id: "sources",
+    name: "Connect sources",
+    blurb: "Attaching what a space reads, and running an ingest so it is actually read.",
+    steps: SOURCES_TOUR,
   },
   {
     id: "editing",
