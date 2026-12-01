@@ -3,6 +3,7 @@ import { EDITING_TOUR } from "@/components/tour/editing-tour";
 import { GENERAL_TOUR } from "@/components/tour/general-tour";
 import { LINKING_TOUR } from "@/components/tour/linking-tour";
 import { NOTIFICATION_TOUR } from "@/components/tour/notification-tour";
+import { SECTIONS_TOUR } from "@/components/tour/sections-tour";
 import { SOURCES_TOUR } from "@/components/tour/sources-tour";
 import type { Tour } from "@/components/tour/tour";
 
@@ -23,6 +24,12 @@ export const TOURS: readonly Tour[] = [
     name: "Getting around",
     blurb: "How little there is, both ways of reading it, and what a space holds.",
     steps: GENERAL_TOUR,
+  },
+  {
+    id: "sections",
+    name: "Inside a project",
+    blurb: "What each section of the rail is, and that a BHAG, an area and a T3 share it.",
+    steps: SECTIONS_TOUR,
   },
   {
     id: "sources",

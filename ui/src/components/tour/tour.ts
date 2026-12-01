@@ -45,7 +45,13 @@ export type TourAnchor =
   | "sources-tab"
   | "sources-connect"
   | "sources-run"
-  | "ingest-run";
+  | "ingest-run"
+  | "section-overview"
+  | "section-wiki"
+  | "section-meetings"
+  | "section-sources"
+  | "section-notes"
+  | "section-settings";
 
 /**
  * What a tour had to look up before it could run.
@@ -72,6 +78,17 @@ export interface TourSubject {
    * they can read only one.
    */
   otherSlug: string | null;
+  /**
+   * The BHAG, area and project (T3) this walk is about.
+   *
+   * Filled when the borrowed space can be placed in the hierarchy. A project
+   * carries its parents; a BHAG or an area carries itself and a project
+   * beneath it, when there is one. Absent on a subject, which sits on the
+   * other axis, and on a lookup that could not read the space.
+   */
+  bhagSlug?: string | null;
+  areaSlug?: string | null;
+  t3Slug?: string | null;
 }
 
 export interface TourStep {

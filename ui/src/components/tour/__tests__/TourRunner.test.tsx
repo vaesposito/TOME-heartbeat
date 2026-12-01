@@ -14,6 +14,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { TourRunner } from "../TourRunner";
 import { EDITING_TOUR } from "../editing-tour";
 import { GENERAL_TOUR } from "../general-tour";
+import { SECTIONS_TOUR } from "../sections-tour";
 import { startTour, TOUR_STATE_KEY } from "../tour";
 
 const push = jest.fn();
@@ -305,6 +306,49 @@ describe("borrowing something to show", () => {
 
     await waitFor(() =>
       expect(push).toHaveBeenCalledWith("/projects/example-project/tome/wiki"),
+    );
+  });
+});
+
+describe("the levels a project sits in", () => {
+  it("sends the closing step to the BHAG the project is filed under", async () => {
+    // A path of its own, so this lookup is not the one an earlier tour cached.
+    pathname = "/projects/placed-project/tome";
+    global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      const payload = url.includes("/api/notifications/following")
+        ? { data: { nodes: [] } }
+        : url.includes("/api/tome/projects/")
+          ? { data: { pages: { "charter.md": "" } } }
+          : /\/api\/projects\/[^/?]+/.test(url)
+            ? {
+                data: {
+                  project: {
+                    type: "project",
+                    labels: {
+                      initiatives: ["ship-weekly"],
+                      areas: ["delivery-platform"],
+                    },
+                  },
+                },
+              }
+            : { data: { projects: [{ slug: "placed-project" }] } };
+      return { ok: true, json: async () => payload };
+    }) as unknown as typeof fetch;
+
+    window.sessionStorage.setItem(
+      TOUR_STATE_KEY,
+      JSON.stringify({
+        tour: "sections",
+        index: SECTIONS_TOUR.findIndex((entry) => entry.id === "bhag"),
+        subject: null,
+      }),
+    );
+
+    render(<TourRunner />);
+
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith("/projects/ship-weekly/tome"),
     );
   });
 });

@@ -552,13 +552,99 @@ async function lookUpSubject(preferred: string | null): Promise<TourSubject> {
         slug,
         pagePath: pages[found] as string,
         otherSlug: besides(slug),
+        ...(await placeOf(slug)),
       };
     }
   }
   // Nothing with a page: the first readable project still serves the steps
   // that only need a project, and the page steps say what is missing.
   const only = slugs.at(0) ?? null;
-  return { slug: only, pagePath: null, otherSlug: besides(only) };
+  return {
+    slug: only,
+    pagePath: null,
+    otherSlug: besides(only),
+    ...(only ? await placeOf(only) : { bhagSlug: null, areaSlug: null, t3Slug: null }),
+  };
+}
+
+/** The first non-empty string in a label list, which is how a parent is stored. */
+function firstLabel(values: unknown): string | null {
+  if (!Array.isArray(values)) return null;
+  const found = values.find((value) => typeof value === "string" && value.trim());
+  return typeof found === "string" ? found : null;
+}
+
+/**
+ * Where a space sits, so a tour can leave it for the levels above and below.
+ *
+ * A project names its BHAG and its area. A BHAG or an area is itself one of
+ * those levels, and the project beneath it — when there is one — is the T3
+ * the same rail can be shown on. A subject is on the other axis and places
+ * nothing here. A lookup that cannot read the space places nothing either,
+ * and the steps that needed a level say so.
+ */
+async function placeOf(slug: string): Promise<{
+  bhagSlug: string | null;
+  areaSlug: string | null;
+  t3Slug: string | null;
+}> {
+  const empty = { bhagSlug: null, areaSlug: null, t3Slug: null };
+  try {
+    const response = await fetch(`/api/projects/${encodeURIComponent(slug)}`, {
+      cache: "no-store",
+    });
+    if (!response.ok) return empty;
+    const body = await response.json();
+    const project = body?.data?.project as
+      | {
+          type?: string;
+          labels?: { initiatives?: unknown; areas?: unknown };
+        }
+      | undefined;
+    if (!project) return empty;
+    const type = project.type ?? "project";
+    const initiative = firstLabel(project.labels?.initiatives);
+    const area = firstLabel(project.labels?.areas);
+    if (type === "bhag") {
+      const child = await projectUnder(`initiative=${encodeURIComponent(slug)}`);
+      return { bhagSlug: slug, areaSlug: child?.area ?? null, t3Slug: child?.slug ?? null };
+    }
+    if (type === "area") {
+      const child = await projectUnder(`area=${encodeURIComponent(slug)}`);
+      return { bhagSlug: initiative, areaSlug: slug, t3Slug: child?.slug ?? null };
+    }
+    if (type === "subject") return empty;
+    return { bhagSlug: initiative, areaSlug: area, t3Slug: slug };
+  } catch {
+    return empty;
+  }
+}
+
+/** A project filed under a BHAG or an area, and the area it names. */
+async function projectUnder(
+  query: string,
+): Promise<{ slug: string; area: string | null } | null> {
+  try {
+    const response = await fetch(`/api/projects?${query}`, { cache: "no-store" });
+    if (!response.ok) return null;
+    const body = await response.json();
+    const projects: Array<{
+      slug?: string;
+      type?: string;
+      labels?: { areas?: unknown };
+    }> = body?.data?.projects ?? [];
+    const project = projects.find(
+      (entry) =>
+        entry.slug &&
+        entry.type !== "bhag" &&
+        entry.type !== "area" &&
+        entry.type !== "subject",
+    );
+    if (!project?.slug) return null;
+    return { slug: project.slug, area: firstLabel(project.labels?.areas) };
+  } catch {
+    return null;
+  }
 }
 
 /**

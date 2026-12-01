@@ -187,6 +187,7 @@ export function NavItem({
   beta,
   count,
   reserveCaret,
+  anchor,
 }: {
   icon: React.ReactNode;
   label: string;
@@ -213,11 +214,14 @@ export function NavItem({
   reserveCaret?: boolean;
   /** Renders a presentational Beta badge; the row tooltip owns the explanation. */
   beta?: boolean;
+  /** `data-tour` for a walkthrough that stops on this row. */
+  anchor?: string;
 }) {
   const button = (
     <button
       type="button"
       onClick={onClick}
+      data-tour={anchor}
       className={cn(
         "flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm font-medium transition-colors hover:bg-muted",
         // Lighter while it leads nowhere, so the rail can be read down its

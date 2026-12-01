@@ -2570,6 +2570,7 @@ export function TomeWiki({ slug }: { slug: string }) {
                     <NavItem
                       icon={<Gauge className="h-4 w-4" />}
                       label="Overview"
+                      anchor="section-overview"
                       active={navActive.summary}
                       onClick={() => navigate({ kind: "summary" })}
                       tipTitle="Overview"
@@ -2580,6 +2581,7 @@ export function TomeWiki({ slug }: { slug: string }) {
                     <NavSection
                       icon={<BookOpen className="h-4 w-4" />}
                       label="Wiki"
+                      anchor="section-wiki"
                       active={
                         navActive.wiki ||
                         navActive.glossary ||
@@ -2672,6 +2674,7 @@ export function TomeWiki({ slug }: { slug: string }) {
                     <NavItem
                       icon={<CalendarDays className="h-4 w-4" />}
                       label="Meetings"
+                      anchor="section-meetings"
                       active={navActive.meetings}
                       onClick={() => navigate({ kind: "meetings" })}
                       count={railCounts.meetings}
@@ -2688,6 +2691,7 @@ export function TomeWiki({ slug }: { slug: string }) {
                     <NavSection
                       icon={<Plug className="h-4 w-4" />}
                       label="Sources"
+                      anchor="section-sources"
                       active={
                         navActive.sources ||
                         view.kind === "source" ||
@@ -2767,6 +2771,7 @@ export function TomeWiki({ slug }: { slug: string }) {
                     <NavItem
                       icon={<NotebookPen className="h-4 w-4" />}
                       label="Notes"
+                      anchor="section-notes"
                       active={navActive.gists}
                       onClick={() => navigate({ kind: "gists" })}
                       count={railCounts.notes}
@@ -2806,6 +2811,7 @@ export function TomeWiki({ slug }: { slug: string }) {
                     <NavItem
                       icon={<Settings className="h-4 w-4" />}
                       label="Settings"
+                      anchor="section-settings"
                       active={navActive.settings}
                       onClick={() => navigate({ kind: "settings" })}
                       tipTitle="Settings"
