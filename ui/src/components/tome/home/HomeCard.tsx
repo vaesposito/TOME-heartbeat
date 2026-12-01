@@ -55,11 +55,11 @@ export function HomeCard({
   return (
     <section
       className={cn(
-        "flex min-w-0 flex-col rounded-lg border bg-card shadow-sm",
+        "flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border bg-card shadow-sm",
         className,
       )}
     >
-      <header className="flex items-center gap-2.5 border-b px-3.5 py-2.5">
+      <header className="flex shrink-0 items-center gap-2.5 border-b px-3.5 py-2.5">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border/60 bg-muted/40 text-muted-foreground [&>svg]:h-3.5 [&>svg]:w-3.5">
           {icon}
         </span>
@@ -73,9 +73,11 @@ export function HomeCard({
         )}
         {action && <HeaderAction action={action} />}
       </header>
-      {/* A column, so a card left standing taller than its contents by the
-          card beside it can centre a placeholder in the space. */}
-      <div className="flex min-w-0 flex-1 flex-col px-3.5 py-3">{children}</div>
+      {/* The header stays put. Anything longer than the card scrolls here,
+          and a short card still centres its placeholder in the space left. */}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto px-3.5 py-3">
+        {children}
+      </div>
     </section>
   );
 }
