@@ -26,6 +26,14 @@ function listenForStart() {
 }
 
 describe("the tour chooser", () => {
+  it("lets the tour button glow", () => {
+    render(<TourMenu />);
+
+    expect(screen.getByRole("button", { name: /take a tour/i })).toHaveClass(
+      "animate-tour-glow",
+    );
+  });
+
   it("offers every walkthrough by name before starting one", async () => {
     const user = userEvent.setup();
     const started = listenForStart();

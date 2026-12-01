@@ -744,6 +744,28 @@ html[data-navigation-pending="true"] * {
   animation: pulse-glow 2s ease-in-out infinite;
 }
 
+/* The tour button breathes: the glow eases in, holds, and eases back out. */
+@keyframes tour-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 hsl(var(--primary) / 0);
+  }
+  50% {
+    box-shadow:
+      0 0 16px 1px hsl(var(--primary) / 0.55),
+      0 0 32px 4px hsl(var(--primary) / 0.22);
+  }
+}
+
+.animate-tour-glow {
+  animation: tour-glow 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tour-glow {
+    animation: none;
+  }
+}
+
 /* Shimmer loading effect */
 .shimmer {
   background: linear-gradient(

@@ -122,7 +122,7 @@ export function TourMenu({
           variant="ghost"
           size="sm"
           className={cn(
-            "h-8 gap-1.5 px-2 text-xs text-muted-foreground",
+            "h-8 gap-1.5 px-2 text-xs text-muted-foreground animate-tour-glow",
             className,
           )}
         >
