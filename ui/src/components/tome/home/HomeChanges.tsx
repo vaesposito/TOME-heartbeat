@@ -14,6 +14,7 @@ import {
   HomeCard,
   HomeEmpty,
   HomeSkeleton,
+  HomeTextLink,
   homeAction,
 } from "@/components/tome/home/HomeCard";
 import {
@@ -158,7 +159,14 @@ export function HomeChanges({
                 {GLYPHS[row.kind] ?? <Activity className="h-3 w-3" />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs">{row.title}</span>
+                <HomeTextLink
+                  href={row.href ?? feedHref}
+                  onClick={row.href ? undefined : onOpenFeed}
+                  external={Boolean(row.href)}
+                  className="block truncate text-xs font-normal"
+                >
+                  {row.title}
+                </HomeTextLink>
                 {row.detail && (
                   <span className="block truncate text-[11px] text-muted-foreground">
                     {row.detail}

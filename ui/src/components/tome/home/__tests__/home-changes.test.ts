@@ -103,7 +103,11 @@ describe("collapseChanges", () => {
     expect(rows.find((row) => row.id === "pr")?.detail).toBe(
       "example-org/example-repo",
     );
+    expect(rows.find((row) => row.id === "pr")?.href).toBe(
+      "https://github.com/example-org/example-repo",
+    );
     expect(rows.find((row) => row.id === "run")?.detail).toBeUndefined();
+    expect(rows.find((row) => row.id === "run")?.href).toBeUndefined();
   });
 
   it("does not let an unreadable timestamp reorder the list", () => {

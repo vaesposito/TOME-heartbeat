@@ -12,6 +12,7 @@ import {
   notificationType,
 } from "@/components/notifications/notification-presentation";
 import { UnreadDot } from "@/components/notifications/UnreadDot";
+import { homeLinkClass } from "@/components/tome/home/HomeCard";
 import { cn } from "@/lib/utils";
 import type { TomeSummaryItem } from "@/types/tome-summary";
 
@@ -72,6 +73,7 @@ export function HomeNotificationRow({
           className={cn(
             "mt-0.5 block truncate text-xs",
             item.read ? "font-medium" : "font-semibold",
+            target && homeLinkClass,
           )}
         >
           {item.title}

@@ -7,6 +7,7 @@ import {
   HomeCard,
   HomeEmpty,
   HomeSkeleton,
+  HomeTextLink,
   homeAction,
 } from "@/components/tome/home/HomeCard";
 import {
@@ -123,9 +124,13 @@ export function HomeMilestones({
           {shown.map((milestone) => (
             <li key={`${milestone.title}:${milestone.target}`} className="min-w-0">
               <div className="flex min-w-0 items-baseline gap-2">
-                <span className="min-w-0 flex-1 truncate text-xs font-medium">
+                <HomeTextLink
+                  href={roadmapHref}
+                  onClick={onOpenRoadmap}
+                  className="min-w-0 flex-1 truncate text-xs font-medium"
+                >
                   {milestone.title}
-                </span>
+                </HomeTextLink>
                 {milestone.statusLabel && (
                   <span
                     className={cn(

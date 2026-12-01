@@ -7,6 +7,7 @@ import {
   HomeCard,
   HomeEmpty,
   HomeSkeleton,
+  HomeTextLink,
   homeAction,
 } from "@/components/tome/home/HomeCard";
 import type { ChildRow } from "@/components/tome/home/HomeChildren";
@@ -216,9 +217,13 @@ export function HomeTeam({
                     <ShieldCheck className="h-3 w-3" />
                   )}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-xs">
+                <HomeTextLink
+                  href={settingsHref}
+                  onClick={onOpenSettings}
+                  className="min-w-0 flex-1 truncate text-xs font-normal"
+                >
                   {principal.label}
-                </span>
+                </HomeTextLink>
                 <span className="shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] capitalize text-muted-foreground">
                   {principal.role}
                 </span>
@@ -276,7 +281,13 @@ export function HomeTeam({
       ) : (
         <div className="flex flex-col gap-3">
           {roster.team && (
-            <p className="truncate text-xs font-medium">{roster.team.name}</p>
+            <HomeTextLink
+              href={settingsHref}
+              onClick={onOpenSettings}
+              className="block truncate text-xs font-medium"
+            >
+              {roster.team.name}
+            </HomeTextLink>
           )}
 
           {members.length === 0 ? (
@@ -315,9 +326,12 @@ export function HomeTeam({
                       initials(member)
                     )}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-xs" title={member.email}>
-                    {member.name}
-                  </span>
+                  <HomeTextLink
+                    href={`mailto:${member.email}`}
+                    className="min-w-0 flex-1 truncate text-xs font-normal"
+                  >
+                    <span title={member.email}>{member.name}</span>
+                  </HomeTextLink>
                   {member.role !== "member" && (
                     <span className="shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] capitalize text-muted-foreground">
                       {member.role}

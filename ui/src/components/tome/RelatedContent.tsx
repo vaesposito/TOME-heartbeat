@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
+import { homeLinkClass } from "@/components/tome/home/HomeCard";
 import type { RelatedContentRow } from "@/hooks/use-related-content";
+import { cn } from "@/lib/utils";
 import { describeSpaceTag } from "@/lib/tome/space-tags";
 import { wikiPageHref } from "@/lib/tome/wiki-page-href";
 
@@ -51,7 +53,9 @@ export function RelatedContentRail({
               title={`${row.title} — in ${row.spaceTitle} · ${label(row)}`}
               className="flex items-center gap-1 rounded py-1 pl-1.5 pr-1.5 text-sm transition-colors hover:bg-muted"
             >
-              <span className="min-w-0 flex-1 truncate">{row.title}</span>
+              <span className={cn("min-w-0 flex-1 truncate", homeLinkClass)}>
+                {row.title}
+              </span>
               <ArrowUpRight
                 className="h-3 w-3 shrink-0 text-muted-foreground"
                 aria-hidden
@@ -90,7 +94,9 @@ export function RelatedContentBlock({
             className="flex w-full items-center gap-3 px-2 py-4 text-left transition-colors hover:bg-muted/60"
           >
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-medium">{row.title}</span>
+              <span className={cn("block truncate font-medium", homeLinkClass)}>
+                {row.title}
+              </span>
               <span className="block truncate text-xs text-muted-foreground">
                 {row.spaceTitle} · {label(row)}
               </span>

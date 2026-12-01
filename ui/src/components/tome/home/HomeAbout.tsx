@@ -6,6 +6,7 @@ import {
   HomeCard,
   HomeEmpty,
   HomeSkeleton,
+  HomeTextLink,
   homeAction,
 } from "@/components/tome/home/HomeCard";
 
@@ -58,11 +59,15 @@ export function HomeAbout({
           action={homeAction("Open settings", settingsHref, onOpenSettings)}
         />
       ) : (
-        /* Whole, wrapped and unclipped: the point of moving it here was that
-           all of it should be readable without hovering anything. */
-        <p className="whitespace-pre-wrap break-words text-xs leading-relaxed text-foreground/90">
+        /* The words live in settings, which is where a reader goes to change
+           them. The whole of it is the link, so that is obvious. */
+        <HomeTextLink
+          href={settingsHref}
+          onClick={onOpenSettings}
+          className="block whitespace-pre-wrap break-words text-xs font-normal leading-relaxed"
+        >
           {text}
-        </p>
+        </HomeTextLink>
       )}
     </HomeCard>
   );

@@ -226,7 +226,10 @@ describe("HomeMilestones", () => {
     render(
       <HomeMilestones markdown={ROADMAP} roadmapHref="/roadmap" ingestHref="/ingest" />,
     );
-    expect(screen.getByText("Public beta")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Public beta" })).toHaveAttribute(
+      "href",
+      "/roadmap",
+    );
     expect(screen.getByText("Q2 FY26 · Platform Guild")).toBeInTheDocument();
     expect(screen.getByText("In progress")).toBeInTheDocument();
   });
@@ -296,7 +299,13 @@ describe("HomeKpis", () => {
       "| Weekly active teams | 12 | 80 | Q4 FY26 |",
     ].join("\n");
     render(<HomeKpis markdown={charter} charterHref="/charter" ingestHref="/ingest" />);
-    expect(screen.getByText("Weekly active teams")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Weekly active teams" })).toHaveAttribute(
+      "href",
+      "/charter",
+    );
+    expect(screen.getByRole("link", { name: "Weekly active teams" }).className).toContain(
+      "underline",
+    );
     expect(screen.getByText("80")).toBeInTheDocument();
     expect(screen.getByText("from 12 · by Q4 FY26")).toBeInTheDocument();
   });

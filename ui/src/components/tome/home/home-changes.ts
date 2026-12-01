@@ -33,6 +33,8 @@ export interface ChangeRow {
   kind: string;
   title: string;
   detail?: string;
+  /** Where the change happened, when the event names an address or a repository. */
+  href?: string;
   at: string;
   /** How many feed messages this one row stands for. */
   collapsed: number;
@@ -62,6 +64,18 @@ function detailOf(kind: string, payload: Record<string, unknown> | undefined): s
   return text(payload.repo) ?? text(payload.source);
 }
 
+/** An address the event already carries, or the repository it names. */
+function hrefOf(payload: Record<string, unknown> | undefined): string | undefined {
+  if (!payload) return undefined;
+  for (const key of ["url", "html_url", "href", "link", "web_url"]) {
+    const value = text(payload[key]);
+    if (value && /^https?:\/\//i.test(value)) return value;
+  }
+  const repo = text(payload.repo);
+  if (repo && /^[^/\s]+\/[^/\s]+$/.test(repo)) return `https://github.com/${repo}`;
+  return undefined;
+}
+
 export function collapseChanges(
   messages: readonly FeedEvent[],
   now: number,
@@ -88,6 +102,7 @@ export function collapseChanges(
       kind,
       title: event.content,
       detail: detailOf(kind, event.metadata?.payload),
+      href: hrefOf(event.metadata?.payload),
       at: event.created_at,
       collapsed: 1,
     };

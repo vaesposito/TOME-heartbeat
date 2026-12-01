@@ -7,6 +7,7 @@ import {
   HomeCard,
   HomeEmpty,
   HomeSkeleton,
+  HomeTextLink,
   homeAction,
 } from "@/components/tome/home/HomeCard";
 import { parseCharterKpis } from "@/lib/tome/curated-facts";
@@ -101,9 +102,13 @@ export function HomeKpis({
           {kpis.slice(0, SHOWN).map((kpi) => (
             <li key={kpi.metric} className="min-w-0">
               <div className="flex min-w-0 items-baseline gap-2">
-                <span className="min-w-0 flex-1 truncate text-xs font-medium">
+                <HomeTextLink
+                  href={charterHref}
+                  onClick={onOpenCharter}
+                  className="min-w-0 flex-1 truncate text-xs font-medium"
+                >
                   {kpi.metric}
-                </span>
+                </HomeTextLink>
                 {kpi.target && (
                   <span className="shrink-0 text-xs font-semibold tabular-nums">
                     {kpi.target}

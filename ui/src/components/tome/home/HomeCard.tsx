@@ -27,6 +27,69 @@ export function homeAction(
 }
 
 /**
+ * How a fact that can be opened is drawn.
+ *
+ * Underlined in the link colour, the same way a page in the wiki is, so a
+ * row that goes somewhere is recognised before it is hovered.
+ */
+export const homeLinkClass =
+  "text-primary underline decoration-primary/60 underline-offset-2 transition-colors hover:decoration-primary";
+
+/**
+ * A fact's own link: the page or the source it was read from.
+ *
+ * A handler wins over the address, which is how a card stays inside the wiki
+ * shell when the page around it can open the same thing itself.
+ */
+export function HomeTextLink({
+  href,
+  onClick,
+  external = false,
+  children,
+  className,
+}: {
+  href?: string;
+  onClick?: () => void;
+  /** Open an address outside this app in a new tab. */
+  external?: boolean;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const style = cn(
+    "inline cursor-pointer border-0 bg-transparent p-0 text-left font-[inherit]",
+    homeLinkClass,
+    className,
+  );
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} className={style}>
+        {children}
+      </button>
+    );
+  }
+  if (!href) return <span className={className}>{children}</span>;
+  const outbound = external || /^https?:\/\//i.test(href);
+  if (outbound || href.startsWith("mailto:")) {
+    return (
+      <a
+        href={href}
+        {...(outbound
+          ? { target: "_blank", rel: "noreferrer noopener" }
+          : {})}
+        className={style}
+      >
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} className={style}>
+      {children}
+    </Link>
+  );
+}
+
+/**
  * One panel of a project's home page.
  *
  * Every card reads the same way: what it is, how many, and the way through to
@@ -100,7 +163,9 @@ function HeaderAction({ action }: { action: HomeAction }) {
     "-mr-1 ml-auto flex shrink-0 items-center gap-0.5 rounded px-1.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
   const inner = (
     <>
-      {action.label}
+      <span className="underline decoration-current/60 underline-offset-2">
+        {action.label}
+      </span>
       <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
     </>
   );

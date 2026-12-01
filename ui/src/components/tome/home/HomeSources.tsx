@@ -8,10 +8,12 @@ import {
   HomeCard,
   HomeEmpty,
   HomeSkeleton,
+  HomeTextLink,
+  homeLinkClass,
   homeAction,
 } from "@/components/tome/home/HomeCard";
 import type { ChildRow } from "@/components/tome/home/HomeChildren";
-import { formatRelativeTimeCompact } from "@/lib/utils";
+import { cn, formatRelativeTimeCompact } from "@/lib/utils";
 
 /**
  * Where this space's knowledge comes from.
@@ -227,7 +229,10 @@ export function HomeSources({
                         href={item.href}
                         target="_blank"
                         rel="noreferrer noopener"
-                        className="group flex min-w-0 items-center gap-1 text-xs text-foreground/80 underline decoration-foreground/40 underline-offset-2 transition-colors hover:text-foreground hover:decoration-foreground"
+                        className={cn(
+                          "group flex min-w-0 items-center gap-1 text-xs",
+                          homeLinkClass,
+                        )}
                       >
                         <span className="min-w-0 truncate">{item.label}</span>
                         <ArrowUpRight
@@ -236,9 +241,13 @@ export function HomeSources({
                         />
                       </a>
                     ) : (
-                      <span className="block min-w-0 truncate text-xs text-foreground/80">
+                      <HomeTextLink
+                        href={ingestHref}
+                        onClick={onOpenIngest}
+                        className="block min-w-0 truncate text-xs font-normal"
+                      >
                         {item.label}
-                      </span>
+                      </HomeTextLink>
                     )}
                   </li>
                 ))}

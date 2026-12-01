@@ -8,6 +8,7 @@ import {
   HomeCard,
   HomeEmpty,
   HomeSkeleton,
+  HomeTextLink,
   homeAction,
 } from "@/components/tome/home/HomeCard";
 import {
@@ -106,16 +107,31 @@ export function HomeGlance({
       ) : (
         <div className="flex flex-col gap-4">
           {headline ? (
-            <p className="text-sm font-medium leading-snug">{headline}</p>
+            <HomeTextLink
+              href={standupHref}
+              onClick={onOpenStandup}
+              className="block text-sm font-medium leading-snug"
+            >
+              {headline}
+            </HomeTextLink>
           ) : (
-            standup?.fallback && (
+            standup?.fallback &&
+            (citesSomething(standup.fallback) ? (
               <MarkdownRenderer
                 content={standup.fallback}
                 variant="final"
                 className="text-xs [&_li]:leading-relaxed [&_p]:leading-relaxed"
                 onInternalLink={onNavigate}
               />
-            )
+            ) : (
+              <HomeTextLink
+                href={standupHref}
+                onClick={onOpenStandup}
+                className="block whitespace-pre-wrap text-xs font-normal leading-relaxed"
+              >
+                {standup.fallback}
+              </HomeTextLink>
+            ))
           )}
 
           {progress && (
@@ -128,6 +144,8 @@ export function HomeGlance({
                 />
               }
               content={progress}
+              href={standupHref}
+              onOpen={onOpenStandup}
               onNavigate={onNavigate}
             />
           )}
@@ -141,6 +159,8 @@ export function HomeGlance({
                 />
               }
               content={blockers}
+              href={standupHref}
+              onOpen={onOpenStandup}
               onNavigate={onNavigate}
             />
           )}
@@ -154,6 +174,8 @@ export function HomeGlance({
                 />
               }
               content={upNext}
+              href={standupHref}
+              onOpen={onOpenStandup}
               onNavigate={onNavigate}
             />
           )}
@@ -163,32 +185,58 @@ export function HomeGlance({
   );
 }
 
+/** A markdown link or a bare address, which is already its own way through. */
+function citesSomething(content: string): boolean {
+  return /\[[^\]]+\]\([^)]+\)/.test(content) || /https?:\/\//.test(content);
+}
+
 function GlanceSection({
   title,
   icon,
   content,
+  href,
+  onOpen,
   onNavigate,
 }: {
   title: string;
   icon: React.ReactNode;
   content: string;
+  /** The standup page this section was read from. */
+  href: string;
+  onOpen?: () => void;
   onNavigate?: (href: string) => void;
 }) {
   return (
     <div className="min-w-0">
       <p className="mb-1 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
         {icon}
-        {title}
+        <HomeTextLink
+          href={href}
+          onClick={onOpen}
+          className="font-medium uppercase tracking-wide"
+        >
+          {title}
+        </HomeTextLink>
       </p>
-      <MarkdownRenderer
-        content={content}
-        variant="final"
-        // Tight, and the bullet markers go: inside a card this narrow the
-        // markers cost a column of width and the lines are plainly a list
-        // without them.
-        className="whitespace-pre-wrap text-xs [&_li]:my-1.5 [&_li]:leading-6 [&_p]:mb-2 [&_p]:leading-6 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-4"
-        onInternalLink={onNavigate}
-      />
+      {citesSomething(content) ? (
+        <MarkdownRenderer
+          content={content}
+          variant="final"
+          // Tight, and the bullet markers go: inside a card this narrow the
+          // markers cost a column of width and the lines are plainly a list
+          // without them. Links keep their own underline.
+          className="whitespace-pre-wrap text-xs [&_li]:my-1.5 [&_li]:leading-6 [&_p]:mb-2 [&_p]:leading-6 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-4"
+          onInternalLink={onNavigate}
+        />
+      ) : (
+        <HomeTextLink
+          href={href}
+          onClick={onOpen}
+          className="block whitespace-pre-wrap text-xs font-normal leading-6"
+        >
+          {content}
+        </HomeTextLink>
+      )}
     </div>
   );
 }
