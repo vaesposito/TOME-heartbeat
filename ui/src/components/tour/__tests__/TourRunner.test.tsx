@@ -1082,12 +1082,11 @@ describe("a panel a whole walkthrough is inside", () => {
 });
 
 describe("a walkthrough that asks rather than presses", () => {
-  it("rings New page, leaves it alone, and stays where the reader lands", async () => {
-    // Everything a tour opens it puts back, and a page is the one thing it
-    // could open that putting back would not cover. So the tour about
-    // writing a page rings the button and waits — and because the page a
-    // reader then makes was not in the subject the runner resolved, every
-    // step after this one has to stay wherever they ended up.
+  it("rings New page without pressing it, then opens a page", async () => {
+    // Making a page is the reader's own press: the tour rings New page and
+    // leaves it alone, because a page it made would be theirs to delete.
+    // The next step is about a page that is open, so it goes to one the
+    // space already has.
     const pressed = jest.fn();
     const button = plant(
       "wiki-new-page",
@@ -1114,8 +1113,11 @@ describe("a walkthrough that asks rather than presses", () => {
       fireEvent.click(screen.getByRole("button", { name: "Next" }));
     });
 
-    await waitFor(() => expect(screen.getByRole("dialog")).toBeInTheDocument());
-    expect(push).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(push).toHaveBeenCalledWith(
+        "/projects/example-project/tome/wiki/charter.md",
+      ),
+    );
     expect(pressed).not.toHaveBeenCalled();
   });
 });

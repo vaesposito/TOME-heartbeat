@@ -1,7 +1,10 @@
-import type { TourStep } from "@/components/tour/tour";
+import { wikiPageRoute, type TourStep } from "@/components/tour/tour";
 
 const NO_PROJECT =
   "This step needs a project you can read, and there is not one yet.";
+
+const NO_PAGE =
+  "This step needs a wiki page to open, and there is not one to borrow yet.";
 
 /**
  * Writing a page, from the button that makes one.
@@ -15,12 +18,11 @@ const NO_PROJECT =
  * outside the dialog, where a pointer going down on it dismisses the dialog
  * underneath.
  *
- * So only the first step knows where it is. Everything after it is about a
- * page that did not exist when the tour started — `TourSubject` is resolved
- * before the first step and carries one slug and one existing path — and a
- * step that named a route would march the reader off the page they have
- * just written. They carry no `route` at all, which is not the same as a
- * route that comes back empty: that says the step cannot be shown.
+ * Everything after that first step is about a page that is already open:
+ * connecting it, saying who hears about it, and whose page it is. Those
+ * controls are not on the wiki's index, so the steps open a page the space
+ * already has rather than waiting on the index for one the reader may not
+ * have made. Borrowing an existing page is what leaves nothing to delete.
  *
  * The prompts step comes last because it has to. A new page is stable, which
  * means it has no prompts to shape until its kind is changed, so the step
@@ -40,8 +42,11 @@ export const EDITING_TOUR: readonly TourStep[] = [
   {
     id: "connect",
     anchor: "page-tags",
-    waitingAnchor: "wiki-new-page",
-    hint: "Make the page first. Connect to a space sits with the page's own details, once it is open in the editor.",
+    waitingAnchor: "page-edit",
+    opens: ["page-edit", "page-tags"],
+    hint: "Choose Edit — Connect to a space sits with the page's own details.",
+    route: wikiPageRoute,
+    unavailable: NO_PAGE,
     title: "Connect it to a space it also belongs to",
     body:
       "A whole-page connection is kept in the page's own details, so it survives an ingest that rewrites the body. The page then shows in that space's related content, and that space's agent can read it. To connect a single paragraph instead, type # in the body and pick the space.",
@@ -49,9 +54,11 @@ export const EDITING_TOUR: readonly TourStep[] = [
   {
     id: "notify",
     anchor: "page-notify",
-    waitingAnchor: "wiki-new-page",
-    opens: ["page-notify"],
-    hint: "Make the page first. Notifications appears beside Save, because it is part of saving.",
+    waitingAnchor: "page-edit",
+    opens: ["page-edit", "page-notify"],
+    hint: "Choose Edit. Notifications appears beside Save, because it is part of saving.",
+    route: wikiPageRoute,
+    unavailable: NO_PAGE,
     title: "Say who should hear about it",
     body:
       "Tell the people watching the space or keep the save quiet, mark it as needing attention, and tag anyone who should read it with a note saying why. Typing @ in the body tags a person there and the same tag is carried into the save, so you do not have to name them twice.",
@@ -59,9 +66,10 @@ export const EDITING_TOUR: readonly TourStep[] = [
   {
     id: "kind",
     anchor: "page-kind",
-    waitingAnchor: "wiki-new-page",
     opens: ["page-kind"],
-    hint: "Make the page first. The kind sits in the page's own row, beside its name.",
+    hint: "Open the page. The kind sits in its own row, beside its name.",
+    route: wikiPageRoute,
+    unavailable: NO_PAGE,
     title: "Whose page it is from here on",
     body:
       "A new page is stable: pinned by you, and left alone by every ingest. Dynamic hands it to the agent, which rewrites it each time it reads the sources. Hidden makes it the agent's own memory, which nobody is shown. Choose Dynamic to see what the next step is about.",
@@ -72,6 +80,8 @@ export const EDITING_TOUR: readonly TourStep[] = [
     // Only a dynamic page has prompts, so the way in is the kind rather than
     // the editor: a stable page is already open and still has nothing here.
     waitingAnchor: "page-kind",
+    route: wikiPageRoute,
+    unavailable: NO_PAGE,
     hint: "Change the kind to Dynamic — only an agent-written page has prompts to shape.",
     title: "Telling the agent what a dynamic page should say",
     body:
