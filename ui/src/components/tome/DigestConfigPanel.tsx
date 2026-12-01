@@ -109,6 +109,7 @@ export function DigestConfigPanel({ onBack }: { onBack: () => void }) {
           size="icon"
           className="h-7 w-7 shrink-0 text-muted-foreground"
           onClick={onBack}
+          data-tour="digest-back"
         >
           <ChevronLeft className="h-4 w-4" />
           <span className="sr-only">Back to the digest</span>
@@ -119,7 +120,7 @@ export function DigestConfigPanel({ onBack }: { onBack: () => void }) {
       </div>
 
       <Card className="mx-auto w-full max-w-2xl space-y-6 p-5">
-        <section className="space-y-2">
+        <section className="space-y-2" data-tour="digest-topic">
           <Label htmlFor="digest-topic">What would you like to be updated on?</Label>
           <Textarea
             id="digest-topic"
@@ -132,7 +133,7 @@ export function DigestConfigPanel({ onBack }: { onBack: () => void }) {
           />
         </section>
 
-        <section className="space-y-2">
+        <section className="space-y-2" data-tour="digest-schedule">
           <Label htmlFor="digest-frequency">How often?</Label>
           {/* One sentence rather than three stacked fields: the schedule reads
               as a phrase, and a reader checking it should be able to read it
@@ -190,7 +191,7 @@ export function DigestConfigPanel({ onBack }: { onBack: () => void }) {
           </div>
         </section>
 
-        <section className="space-y-2">
+        <section className="space-y-2" data-tour="digest-webex">
           <Label>Where?</Label>
           {/*
             Shown and switched off rather than left out, so a reader can see

@@ -104,6 +104,7 @@ export function WorkspaceDigest() {
           size="sm"
           className="h-8 gap-1.5"
           data-tour="hub-digest-configure"
+          data-tour-undo="digest-back"
           onClick={() => setConfiguring(true)}
         >
           <Settings2 className="h-3.5 w-3.5" />
@@ -112,7 +113,10 @@ export function WorkspaceDigest() {
       </div>
 
       <Card className="overflow-hidden p-0">
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
+        <header
+          className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4"
+          data-tour="hub-digest"
+        >
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               {SAMPLE.day}

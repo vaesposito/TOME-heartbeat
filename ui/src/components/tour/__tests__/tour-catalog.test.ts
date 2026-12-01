@@ -17,6 +17,7 @@ describe("the catalogue", () => {
       "sources",
       "editing",
       "notifications",
+      "digest",
       "linking",
       "agent",
     ]);

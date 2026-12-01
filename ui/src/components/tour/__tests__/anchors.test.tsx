@@ -11,6 +11,19 @@
 
 import { fireEvent, render, screen } from "@testing-library/react";
 
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ push: jest.fn(), replace: jest.fn(), prefetch: jest.fn() }),
+}));
+
+jest.mock("@/lib/api-client", () => ({
+  apiClient: {
+    // Left pending: the form is already showing its defaults, and a reply
+    // arriving after the assertion would be a state update nobody is waiting on.
+    getSettings: jest.fn().mockReturnValue(new Promise(() => undefined)),
+    updateNotifications: jest.fn().mockResolvedValue({}),
+  },
+}));
+
 import { AskTomePlaceholder } from "@/components/tome/AskTomePlaceholder";
 import { FunctionsView } from "@/components/projects/FunctionsView";
 import { SettingsGroupNav } from "@/components/tome/SettingsGroupNav";
@@ -72,6 +85,28 @@ describe("the digest", () => {
     // bigger than the window.
     expect(anchored("hub-digest-configure")).not.toContainElement(
       screen.getByRole("heading", { name: "Digest" }),
+    );
+    // The digest's own header, so a step can ring the writing without
+    // ringing the page it sits on.
+    expect(anchored("hub-digest")).toHaveTextContent("Thursday, Oct 15");
+    expect(anchored("hub-digest")).not.toContainElement(control);
+  });
+
+  it("anchors the schedule and Webex on the configuration, apart from each other", () => {
+    render(<WorkspaceDigest />);
+    fireEvent.click(screen.getByRole("button", { name: /Configure digest/ }));
+
+    const schedule = anchored("digest-schedule");
+    const webex = anchored("digest-webex");
+    expect(schedule).toContainElement(screen.getByLabelText("How often"));
+    expect(webex).toContainElement(screen.getByLabelText("Send on Webex"));
+    expect(schedule).not.toContainElement(screen.getByLabelText("Send on Webex"));
+    expect(webex).not.toContainElement(screen.getByLabelText("How often"));
+    expect(anchored("digest-topic")).toContainElement(
+      screen.getByLabelText("What would you like to be updated on?"),
+    );
+    expect(anchored("digest-back")).toBe(
+      screen.getByRole("button", { name: "Back to the digest" }),
     );
   });
 });

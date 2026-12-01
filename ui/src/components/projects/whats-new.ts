@@ -97,6 +97,13 @@ export const WHATS_NEW: readonly WhatsNewGroup[] = [
         tourId: "notifications",
       },
       {
+        id: "digest",
+        title: "The digest",
+        detail:
+          "The week written out, then the schedule and where it can arrive on Webex.",
+        tourId: "digest",
+      },
+      {
         id: "agent",
         title: "The agent and Webex",
         detail:

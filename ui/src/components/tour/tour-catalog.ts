@@ -1,4 +1,5 @@
 import { AGENT_TOUR } from "@/components/tour/agent-tour";
+import { DIGEST_TOUR } from "@/components/tour/digest-tour";
 import { EDITING_TOUR } from "@/components/tour/editing-tour";
 import { GENERAL_TOUR } from "@/components/tour/general-tour";
 import { LINKING_TOUR } from "@/components/tour/linking-tour";
@@ -67,6 +68,13 @@ export const TOURS: readonly Tour[] = [
     name: "Notifications",
     blurb: "Where they arrive, and choosing what reaches you.",
     steps: NOTIFICATION_TOUR,
+  },
+  {
+    id: "digest",
+    category: "keeping-up",
+    name: "The digest",
+    blurb: "The week written out, then its schedule and delivery on Webex.",
+    steps: DIGEST_TOUR,
   },
   {
     id: "linking",
