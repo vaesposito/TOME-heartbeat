@@ -7,7 +7,7 @@
  * nothing to choose.
  */
 
-import { findTour, TOURS } from "../tour-catalog";
+import { findTour, TOUR_CATEGORIES, TOURS } from "../tour-catalog";
 
 describe("the catalogue", () => {
   it("offers each walkthrough, with something to show", () => {
@@ -51,6 +51,16 @@ describe("the catalogue", () => {
       for (const step of tour.steps) {
         if (step.waitingAnchor) expect(step.hint).toBeDefined();
       }
+    }
+  });
+
+  it("puts every walkthrough on a shelf that has more than a label", () => {
+    const used = new Set(TOURS.map((tour) => tour.category));
+    expect([...used].sort()).toEqual(
+      TOUR_CATEGORIES.map((category) => category.id).sort(),
+    );
+    for (const category of TOUR_CATEGORIES) {
+      expect(TOURS.some((tour) => tour.category === category.id)).toBe(true);
     }
   });
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Compass } from "lucide-react";
+import { ChevronRight, Compass, Minus, Search, X } from "lucide-react";
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { TOURS, NOTIFICATIONS_TOUR_ID } from "@/components/tour/tour-catalog";
+import {
+  TOUR_CATEGORIES,
+  TOURS,
+  NOTIFICATIONS_TOUR_ID,
+} from "@/components/tour/tour-catalog";
 import { prefetchTourSubject } from "@/components/tour/TourRunner";
 import { startTour } from "@/components/tour/tour";
 import { cn } from "@/lib/utils";
@@ -79,16 +83,38 @@ export function TourMenu({
   onStart?: () => void;
 }) {
   const [open, setOpen] = React.useState(false);
+  const [query, setQuery] = React.useState("");
+  const [compact, setCompact] = React.useState(false);
+  const needle = query.trim().toLowerCase();
+  const visible = TOURS.filter((tour) => {
+    if (!needle) return true;
+    const shelf = TOUR_CATEGORIES.find((category) => category.id === tour.category);
+    return [tour.name, tour.blurb, shelf?.label ?? ""].some((text) =>
+      text.toLowerCase().includes(needle),
+    );
+  });
+
+  function choose(id: string) {
+    setOpen(false);
+    onStart?.();
+    startTour(id);
+  }
 
   return (
     <Popover
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        // Reading five names takes about as long as finding the project the
-        // project-bound steps borrow, so the two happen together and the
-        // chosen tour opens on the page it is about rather than on a wait.
-        if (next) prefetchTourSubject();
+        // A fresh library each time it is opened: a search left over from
+        // the last look would hide the tour someone came back for.
+        if (next) {
+          setQuery("");
+          setCompact(false);
+          // Reading the names takes about as long as finding the project the
+          // project-bound steps borrow, so the two happen together and the
+          // chosen tour opens on the page it is about rather than on a wait.
+          prefetchTourSubject();
+        }
       }}
     >
       <PopoverTrigger asChild>
@@ -104,37 +130,117 @@ export function TourMenu({
           {label}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 p-2">
-        <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Choose a walkthrough
-        </p>
-        <ul>
-          {TOURS.map((tour) => (
-            <li key={tour.id}>
-              <button
-                type="button"
-                onClick={() => {
-                  setOpen(false);
-                  onStart?.();
-                  startTour(tour.id);
-                }}
-                className="w-full rounded-md px-2 py-2 text-left transition-colors hover:bg-muted"
-              >
-                <span className="flex items-baseline justify-between gap-2">
-                  <span className="text-sm font-medium text-foreground">
-                    {tour.name}
-                  </span>
-                  <span className="shrink-0 text-[11px] text-muted-foreground">
-                    {tour.steps.length} steps
-                  </span>
-                </span>
-                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
-                  {tour.blurb}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+      <PopoverContent
+        align="end"
+        className="w-[24rem] overflow-hidden border-border bg-popover p-0"
+      >
+        <div className="flex items-center gap-2.5 border-b border-border px-3 py-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary/40 bg-primary/10 text-primary">
+            <Compass className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold leading-tight text-primary">
+              TOME guide
+            </span>
+            <span className="block text-xs text-muted-foreground">
+              Walkthrough library
+            </span>
+          </span>
+          <button
+            type="button"
+            aria-label={compact ? "Expand walkthrough library" : "Collapse walkthrough library"}
+            onClick={() => setCompact((current) => !current)}
+            className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <Minus className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Close walkthrough library"
+            onClick={() => setOpen(false)}
+            className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        {!compact && (
+          <div className="space-y-3 px-4 py-4">
+            <h2 className="text-lg font-semibold tracking-tight">
+              Choose a walkthrough
+            </h2>
+            <label className="relative block">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search tours..."
+                aria-label="Search tours"
+                className="h-10 w-full rounded-lg border border-border bg-background/70 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/40"
+              />
+            </label>
+            {!needle && (
+              <p className="text-xs text-muted-foreground">
+                New to TOME? Start with{" "}
+                <button
+                  type="button"
+                  onClick={() => choose(TOURS[0].id)}
+                  className="font-medium text-foreground underline decoration-foreground/40 underline-offset-2 hover:decoration-foreground"
+                >
+                  the first tour
+                </button>
+                .
+              </p>
+            )}
+            <div className="max-h-80 space-y-4 overflow-y-auto pr-1">
+              {visible.length === 0 ? (
+                <p className="px-1 py-6 text-center text-sm text-muted-foreground">
+                  No walkthrough matches that.
+                </p>
+              ) : (
+                TOUR_CATEGORIES.map((category) => {
+                  const tours = visible.filter((tour) => tour.category === category.id);
+                  if (tours.length === 0) return null;
+                  return (
+                    <section key={category.id} className="space-y-2">
+                      <h3 className="px-0.5 text-xs font-medium text-muted-foreground">
+                        {category.label}
+                      </h3>
+                      <ul className="space-y-2">
+                        {tours.map((tour) => (
+                          <li key={tour.id}>
+                            <button
+                              type="button"
+                              onClick={() => choose(tour.id)}
+                              className="flex w-full items-center gap-3 rounded-lg border border-border bg-background/40 px-3.5 py-3 text-left transition-colors hover:bg-muted"
+                            >
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-sm font-semibold text-foreground">
+                                  {tour.name}
+                                </span>
+                                <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                                  {tour.blurb}
+                                </span>
+                              </span>
+                              <ChevronRight
+                                className="h-4 w-4 shrink-0 text-muted-foreground"
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   );

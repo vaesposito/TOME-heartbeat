@@ -152,9 +152,19 @@ export interface TourStep {
   unavailable?: string;
 }
 
+/**
+ * Which shelf of the library a walkthrough sits on.
+ *
+ * Four, and no more: a newcomer, the inside of one project, the pages in
+ * it, and the ways the reader hears about any of it. A fifth shelf would be
+ * a label for a single tour.
+ */
+export type TourCategory = "start" | "project" | "pages" | "keeping-up";
+
 /** A walkthrough, as the chooser lists it. */
 export interface Tour {
   id: string;
+  category: TourCategory;
   /** What the chooser calls it. */
   name: string;
   /** One line on what it covers, so the choice can be made without taking it. */
