@@ -193,18 +193,14 @@ describe("what the walkthroughs point at", () => {
 });
 
 describe("which cards a kind of space gets", () => {
-  it("gives a BHAG and an Area a card for what is below them", async () => {
-    for (const kind of ["bhag", "area"] as const) {
+  it("does not list the spaces below on the overview", async () => {
+    for (const kind of ["bhag", "area", "project"] as const) {
       const view = home({ kind });
-      await waitFor(() => expect(widgets()).toContain("children"));
+      await waitFor(() => expect(widgets()).toContain("glance"));
+      expect(widgets()).not.toContain("children");
+      expect(screen.queryByText("Areas & projects")).not.toBeInTheDocument();
       view.unmount();
     }
-  });
-
-  it("gives a project no such card, since it has nothing below it", async () => {
-    home({ kind: "project" });
-    await waitFor(() => expect(widgets()).toContain("glance"));
-    expect(widgets()).not.toContain("children");
   });
 
   it("waits for the kind rather than guessing at it", async () => {
@@ -269,7 +265,7 @@ describe("saying the scale of a feed", () => {
       summary({
         sections: [
           {
-            key: "team",
+            key: "attention",
             title: "",
             description: "",
             items: spread,
@@ -290,7 +286,7 @@ describe("saying the scale of a feed", () => {
       summary({
         sections: [
           {
-            key: "team",
+            key: "attention",
             title: "",
             description: "",
             items: spread,
@@ -309,7 +305,7 @@ describe("saying the scale of a feed", () => {
       summary({
         sections: [
           {
-            key: "team",
+            key: "attention",
             title: "",
             description: "",
             items: spread.slice(0, 3),
@@ -319,7 +315,7 @@ describe("saying the scale of a feed", () => {
       }),
     );
     home({ kind: "bhag" });
-    await waitFor(() => expect(widgets()).toContain("updates"));
+    await waitFor(() => expect(widgets()).toContain("attention"));
     expect(screen.queryByText(/^Showing /)).not.toBeInTheDocument();
   });
 });

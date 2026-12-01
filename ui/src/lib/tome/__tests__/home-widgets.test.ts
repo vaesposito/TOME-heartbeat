@@ -41,8 +41,8 @@ describe("visibleWidgets", () => {
   });
 
   it("drops an id that no longer names a card", () => {
-    const stored = { order: ["ask", "retired-card", "team"], hidden: [] };
-    expect(visibleWidgets(parseLayout(stored))).toContain("ask");
+    const stored = { order: ["about", "retired-card", "team"], hidden: [] };
+    expect(visibleWidgets(parseLayout(stored))).toContain("about");
     expect(visibleWidgets(parseLayout(stored))).not.toContain("retired-card");
   });
 
@@ -66,7 +66,7 @@ describe("visibleWidgets", () => {
   });
 
   it("ignores a card listed twice", () => {
-    const shown = visibleWidgets(layout(["team", "team", "ask"]));
+    const shown = visibleWidgets(layout(["team", "team", "glance"]));
     expect(shown.filter((id) => id === "team")).toHaveLength(1);
   });
 });
@@ -83,16 +83,16 @@ describe("withHidden and withShown", () => {
   });
 
   it("keeps a hidden card's place through a reorder of the rest", () => {
-    const away = withHidden(DEFAULT_TOME_HOME_LAYOUT, "tagged");
+    const away = withHidden(DEFAULT_TOME_HOME_LAYOUT, "glance");
     const shown = visibleWidgets(away);
-    // Drag the last card to the front, with "tagged" still put away.
+    // Drag the last card to the front, with "glance" still put away.
     const dragged = [shown[shown.length - 1], ...shown.slice(0, -1)];
-    const after = withShown(withOrder(away, dragged), "tagged");
-    expect(visibleWidgets(after)[0]).toBe("partof");
-    expect(visibleWidgets(after)).toContain("tagged");
-    // Still behind the card it was behind, rather than back at the front.
+    const after = withShown(withOrder(away, dragged), "glance");
+    expect(visibleWidgets(after)[0]).toBe("changes");
+    expect(visibleWidgets(after)).toContain("glance");
+    // Still behind the card it ships behind, rather than back at the front.
     const order = visibleWidgets(after);
-    expect(order[order.indexOf("tagged") - 1]).toBe("ask");
+    expect(order[order.indexOf("glance") - 1]).toBe("about");
   });
 
   it("hiding twice is hiding once", () => {
@@ -111,7 +111,7 @@ describe("withHidden and withShown", () => {
 
 describe("withOrder", () => {
   it("records what the reader dragged", () => {
-    const dragged: TomeHomeWidgetId[] = ["glance", "ask"];
+    const dragged: TomeHomeWidgetId[] = ["glance", "attention"];
     expect(withOrder(DEFAULT_TOME_HOME_LAYOUT, dragged).order.slice(0, 2)).toEqual(
       dragged,
     );
@@ -179,131 +179,67 @@ describe("the registry", () => {
 });
 
 describe("kinds", () => {
-  it("offers a project nothing about what is below it", () => {
-    expect(visibleWidgets(DEFAULT_TOME_HOME_LAYOUT, "project")).not.toContain(
-      "children",
-    );
-    expect(widgetAppliesTo("children", "project")).toBe(false);
-  });
-
-  it("lists what is below a BHAG and an Area", () => {
-    for (const kind of ["bhag", "area"] as const) {
-      expect(visibleWidgets(DEFAULT_TOME_HOME_LAYOUT, kind)).toContain(
-        "children",
-      );
-      expect(widgetAppliesTo("children", kind)).toBe(true);
-    }
-  });
-
-  it("puts it where it was designed to go, closing the recent band", () => {
-    const shown = visibleWidgets(DEFAULT_TOME_HOME_LAYOUT, "bhag");
-    expect(shown[shown.indexOf("children") - 1]).toBe("updates");
-  });
-
-  it("keeps a place made on a BHAG through a move made on a project", () => {
-    // Placed first while reading a BHAG, where the card is on show.
-    const placed = withOrder(DEFAULT_TOME_HOME_LAYOUT, [
-      "children",
-      ...visibleWidgets(DEFAULT_TOME_HOME_LAYOUT, "bhag").filter(
-        (id) => id !== "children",
-      ),
-    ]);
-    expect(visibleWidgets(placed, "bhag")[0]).toBe("children");
-
-    // Then something moved on a project's home, where it is not on show and
-    // so is not in the dragged list. Its place has to survive that.
-    const later = withOrder(placed, [
+  it("ships the same cards for every kind of space", () => {
+    const shipped = TOME_HOME_WIDGETS.map((widget) => widget.id);
+    expect(shipped).toEqual([
+      "about",
+      "glance",
+      "attention",
       "team",
-      ...visibleWidgets(placed, "project").filter((id) => id !== "team"),
+      "sources",
+      "milestones",
+      "kpis",
+      "related",
+      "changes",
     ]);
-    expect(visibleWidgets(later, "project")).not.toContain("children");
-    expect(visibleWidgets(later, "bhag")).toContain("children");
-    expect(visibleWidgets(later, "bhag").indexOf("children")).toBeLessThan(
-      visibleWidgets(later, "bhag").indexOf("ask"),
-    );
-  });
-
-  it("gives a BHAG nothing about what is above it, there being nothing", () => {
-    expect(visibleWidgets(DEFAULT_TOME_HOME_LAYOUT, "bhag")).not.toContain(
-      "partof",
-    );
-    for (const kind of ["project", "area"] as const) {
-      expect(visibleWidgets(DEFAULT_TOME_HOME_LAYOUT, kind)).toContain(
-        "partof",
-      );
+    for (const kind of ["project", "bhag", "area"] as const) {
+      expect(visibleWidgets(DEFAULT_TOME_HOME_LAYOUT, kind)).toEqual(shipped);
     }
-  });
-
-  it("applies every card but the hierarchy ones to every kind", () => {
-    // The two that depend on where a space sits in the tree are the only
-    // cards a kind of space can be without. Anything else absent somewhere is
-    // a card that forgot to say so.
-    expect(
-      TOME_HOME_WIDGETS.filter((widget) => widget.kinds).map(
-        (widget) => widget.id,
-      ),
-    ).toEqual(["children", "partof"]);
-    for (const widget of TOME_HOME_WIDGETS) {
-      if (widget.kinds) continue;
-      expect(widgetAppliesTo(widget.id, "project")).toBe(true);
-      expect(widgetAppliesTo(widget.id, "bhag")).toBe(true);
-    }
+    expect(TOME_HOME_WIDGETS.filter((widget) => widget.kinds)).toEqual([]);
   });
 });
 
 describe("the workspace scope", () => {
-  it("shows the cards made of rows, and the two that roll up", () => {
-    // What is waiting, what named the reader, what happened, and where —
-    // plus what the work reads from and who answers for it, both of which are
-    // roll-ups of the spaces below wherever they are read. The rest need one
-    // wiki to be about.
+  it("shows what is waiting, and the two that roll up", () => {
+    // What is waiting on the reader, plus what the work reads from and who
+    // answers for it. The rest need one wiki to be about.
     expect(visibleWidgets(DEFAULT_TOME_HOME_LAYOUT, "workspace")).toEqual([
       "attention",
       "team",
       "sources",
-      "tagged",
-      "updates",
-      "children",
     ]);
-  });
-
-  it("keeps what is above out of it, there being nothing above every space", () => {
-    expect(visibleWidgets(DEFAULT_TOME_HOME_LAYOUT, "workspace")).not.toContain(
-      "partof",
-    );
   });
 
   it("requires a card to say so rather than inheriting it", () => {
     // A card with no `kinds` applies to every entity, which must not quietly
-    // mean it applies with no entity at all: a question put to this space's
-    // agent has no answer when the space is all of them.
+    // mean it applies with no entity at all.
     for (const widget of TOME_HOME_WIDGETS) {
       expect(widgetAppliesTo(widget.id, "workspace")).toBe(
         Boolean(widget.workspace),
       );
     }
-    expect(widgetAppliesTo("ask", "workspace")).toBe(false);
-    expect(widgetAppliesTo("ask", "project")).toBe(true);
+    expect(widgetAppliesTo("glance", "workspace")).toBe(false);
+    expect(widgetAppliesTo("glance", "project")).toBe(true);
   });
 
   it("keeps one arrangement across both altitudes", () => {
     // The cards mean the same thing from either, so hiding one in a project
     // and finding it on the hub would make the eye a per-page setting.
-    const layout = withHidden(DEFAULT_TOME_HOME_LAYOUT, "tagged");
-    expect(visibleWidgets(layout, "workspace")).not.toContain("tagged");
-    expect(visibleWidgets(layout, "project")).not.toContain("tagged");
+    const layout = withHidden(DEFAULT_TOME_HOME_LAYOUT, "team");
+    expect(visibleWidgets(layout, "workspace")).not.toContain("team");
+    expect(visibleWidgets(layout, "project")).not.toContain("team");
   });
 
   it("drops the cards that do not apply without forgetting them", () => {
     const moved = withOrder(DEFAULT_TOME_HOME_LAYOUT, [
-      "updates",
+      "attention",
       ...visibleWidgets(DEFAULT_TOME_HOME_LAYOUT, "workspace").filter(
-        (id) => id !== "updates",
+        (id) => id !== "attention",
       ),
     ]);
-    expect(visibleWidgets(moved, "workspace")[0]).toBe("updates");
+    expect(visibleWidgets(moved, "workspace")[0]).toBe("attention");
     // The project's home still has every one of its own.
-    expect(visibleWidgets(moved, "project")).toContain("ask");
+    expect(visibleWidgets(moved, "project")).toContain("glance");
     expect(visibleWidgets(moved, "project")).toContain("team");
   });
 });

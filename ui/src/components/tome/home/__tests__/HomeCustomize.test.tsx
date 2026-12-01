@@ -144,7 +144,7 @@ describe("arranging a project's home page", () => {
     home();
     fireEvent.click(screen.getByRole("button", { name: /Customize/ }));
     expect(screen.getByRole("button", { name: "Done" })).toBeInTheDocument();
-    for (const label of ["Ask the agent", "Needs attention", "Team", "KPIs"]) {
+    for (const label of ["Description", "Needs attention", "Team", "KPIs"]) {
       expect(screen.getByRole("button", { name: `Move ${label}` })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: `Hide ${label}` })).toBeInTheDocument();
     }

@@ -6,8 +6,8 @@
  * A BHAG or an Area connects almost nothing itself and nobody is a member of
  * a goal, so the cards that answer "where does this read from" and "who
  * answers for it" have to roll up the spaces below or they describe an empty
- * container over a full portfolio. These are the three cards that change with
- * altitude: Sources, People, and the one that looks up rather than down.
+ * container over a full portfolio. The cards that change with altitude are
+ * Sources and People.
  */
 
 import { render, screen, waitFor } from "@testing-library/react";
@@ -119,21 +119,6 @@ const CHILDREN = {
   total: 2,
   withheld: 0,
 };
-
-const ANCESTORS = [
-  { href: "/projects/example-goal/tome", title: "Example Goal", type: "bhag" as const },
-  { href: "/projects/example-area/tome", title: "Example Area", type: "area" as const },
-];
-
-/** The same card for a space on the function axis rather than the hierarchy. */
-const SUBJECT_ANCESTORS = [
-  { href: "/projects?tab=functions", title: "Example Function", type: "function" as const },
-  {
-    href: "/projects/functions/example-function--example-function-example-category",
-    title: "Example Category",
-    type: "category" as const,
-  },
-];
 
 function serve(children: unknown = CHILDREN): void {
   global.fetch = jest.fn((input: RequestInfo | URL) => {
@@ -248,45 +233,10 @@ describe("who answers for a container", () => {
 });
 
 describe("what a space belongs to", () => {
-  it("names the goal and the area above a project", async () => {
-    home({ kind: "project", ancestors: ANCESTORS });
-    expect(await screen.findByText("Part of")).toBeInTheDocument();
-    expect(screen.getByText("Example Goal")).toBeInTheDocument();
-    expect(screen.getByText("Example Area")).toBeInTheDocument();
-  });
-
-  it("names the function and the category above a subject", async () => {
-    home({ kind: "project", ancestors: SUBJECT_ANCESTORS });
-    expect(await screen.findByText("Part of")).toBeInTheDocument();
-    // The function axis read in the function axis's own words, and pointing
-    // at the function view rather than at a space.
-    expect(screen.getByText("Function")).toBeInTheDocument();
-    expect(screen.getByText("Category")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Example Function/ })).toHaveAttribute(
-      "href",
-      "/projects?tab=functions",
-    );
-  });
-
-  it("offers a way to say so when nothing is named yet", async () => {
-    home({ kind: "project", ancestors: [] });
-    expect(
-      await screen.findByText("Not part of anything yet"),
-    ).toBeInTheDocument();
-  });
-
-  it("leaves the card out at the top of the tree", async () => {
-    home({ kind: "bhag", ancestors: [] });
-    await waitFor(() => expect(widgets()).toContain("children"));
+  it("does not put a Part of card on the overview", async () => {
+    home({ kind: "project" });
+    await waitFor(() => expect(widgets()).toContain("glance"));
     expect(widgets()).not.toContain("partof");
     expect(screen.queryByText("Part of")).not.toBeInTheDocument();
-  });
-
-  it("waits for the trail rather than denying there is one", async () => {
-    home({ kind: "project" });
-    await waitFor(() => expect(widgets()).toContain("partof"));
-    expect(
-      screen.queryByText("Not part of anything yet"),
-    ).not.toBeInTheDocument();
   });
 });

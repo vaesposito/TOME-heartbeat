@@ -14,31 +14,23 @@ import {
   rectSortingStrategy,
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
-import { AtSign, CircleAlert, Newspaper, WifiOff } from "lucide-react";
+import { CircleAlert, WifiOff } from "lucide-react";
 import * as React from "react";
 
 import { HomeAbout } from "@/components/tome/home/HomeAbout";
-import { HomeAskAgent } from "@/components/tome/home/HomeAskAgent";
 import { HomeChanges } from "@/components/tome/home/HomeChanges";
-import {
-  HomeChildren,
-  type ChildrenResponse,
-} from "@/components/tome/home/HomeChildren";
+import { type ChildrenResponse } from "@/components/tome/home/HomeChildren";
 import { HomeCustomizeBar } from "@/components/tome/home/HomeCustomizeBar";
 import {
   HomeCard,
   HomeEmpty,
   HomeSkeleton,
 } from "@/components/tome/home/HomeCard";
-import { HomeDecisions } from "@/components/tome/home/HomeDecisions";
 import { HomeGlance } from "@/components/tome/home/HomeGlance";
 import { HomeKpis } from "@/components/tome/home/HomeKpis";
 import { HomeMilestones } from "@/components/tome/home/HomeMilestones";
 import { HomeNotificationList } from "@/components/tome/home/HomeNotificationRow";
-import {
-  HomePartOf,
-  type AncestorRow,
-} from "@/components/tome/home/HomePartOf";
+import { type AncestorRow } from "@/components/tome/home/HomePartOf";
 import { HomeRelatedContent } from "@/components/tome/home/HomeRelatedContent";
 import {
   HomeSources,
@@ -112,15 +104,12 @@ const CHARTER_PAGE = "charter.md";
 
 export function ProjectHomeView({
   slug,
-  title,
   description,
   kind,
   pages,
   sources,
   autoIngest,
-  ancestors,
   related,
-  onAsk,
   onOpenPage,
   onOpenStandup,
   onOpenSettings,
@@ -143,9 +132,8 @@ export function ProjectHomeView({
   /**
    * What kind of space this is.
    *
-   * It decides which cards exist — only a BHAG or an Area has anything below
-   * it to list — and the wording wherever a card would otherwise tell the
-   * reader of a container to go and do a project's job.
+   * It decides the wording wherever a card would otherwise tell the reader of
+   * a container to go and do a project's job.
    *
    * Undefined while the entity's own record is still loading, which is not
    * the same as a project: the cards that would word themselves differently
@@ -264,23 +252,21 @@ export function ProjectHomeView({
   React.useEffect(() => initialize(), [initialize]);
 
   const container = kind === "bhag" || kind === "area";
-  /** The entity's own record, which decides which cards exist and how they read. */
+  /** The entity's own record, which decides how the cards word themselves. */
   const metaLoading = kind === undefined;
 
   /**
-   * The spaces below this one, read once for the three cards that are about
-   * them: what is below, where the knowledge comes from, and who answers for
-   * it. A container connects almost nothing itself, so Sources and People
-   * have to be roll-ups or they describe an empty goal over a full portfolio.
+   * The spaces below this one, read once for the cards that roll them up:
+   * where the knowledge comes from, and who answers for it. A container
+   * connects almost nothing itself, so Sources and People have to be roll-ups
+   * or they describe an empty goal over a full portfolio.
    */
   const [children, setChildren] = React.useState<ChildrenResponse | null>(null);
-  const [childrenFailed, setChildrenFailed] = React.useState(false);
 
   React.useEffect(() => {
     if (!container) return;
     let cancelled = false;
     setChildren(null);
-    setChildrenFailed(false);
     fetch(`/api/tome/projects/${encodeURIComponent(slug)}/children`, {
       cache: "no-store",
     })
@@ -289,7 +275,7 @@ export function ProjectHomeView({
         if (!cancelled) setChildren((body?.data ?? body) as ChildrenResponse);
       })
       .catch(() => {
-        if (!cancelled) setChildrenFailed(true);
+        if (!cancelled) setChildren(null);
       });
     return () => {
       cancelled = true;
@@ -406,8 +392,6 @@ export function ProjectHomeView({
       />
     ),
 
-    ask: <HomeAskAgent title={title} onAsk={onAsk} />,
-
     attention: (
       <HomeCard
         title="Needs attention"
@@ -433,31 +417,6 @@ export function ProjectHomeView({
       </HomeCard>
     ),
 
-    tagged: (
-      <HomeCard
-        title="Tagged for you"
-        icon={<AtSign className="h-4 w-4" />}
-        count={feeds.tagged.length}
-      >
-        <HomeNotificationList
-          items={feeds.tagged}
-          viewing={slug}
-          limit={FEED_LIMIT}
-          onOpen={markRead}
-          empty={
-            before ?? (
-              <HomeEmpty
-                icon={<AtSign />}
-                headline="Nothing tagged you"
-                hint="A page or a decision that names you with an @ mention lands here."
-              />
-            )
-          }
-        />
-        <FeedScale items={feeds.tagged} container={container} />
-      </HomeCard>
-    ),
-
     changes: (
       <HomeChanges
         slug={slug}
@@ -466,75 +425,6 @@ export function ProjectHomeView({
         ingestHref={ingestHref}
         onOpenIngest={onOpenIngest}
         container={container}
-      />
-    ),
-
-    decisions: (
-      <HomeDecisions
-        slug={slug}
-        ingestHref={ingestHref}
-        onOpenIngest={onOpenIngest}
-        onOpenPage={onOpenPage}
-        container={container}
-      />
-    ),
-
-    updates: (
-      <HomeCard
-        title="Latest updates"
-        icon={<Newspaper className="h-4 w-4" />}
-        count={feeds.updates.length}
-      >
-        <HomeNotificationList
-          items={feeds.updates}
-          viewing={slug}
-          limit={FEED_LIMIT}
-          onOpen={markRead}
-          empty={
-            before ?? (
-              <HomeEmpty
-                icon={<Newspaper />}
-                headline="Nothing has happened yet"
-                hint={
-                  container
-                    ? "Page edits, decisions and status updates from everything below appear here as they land."
-                    : "Page edits, decisions and status updates appear here as they land."
-                }
-                action={{
-                  label: container ? "Ingest & synthesize" : "Connect a source",
-                  href: ingestHref,
-                }}
-              />
-            )
-          }
-        />
-        <FeedScale items={feeds.updates} container={container} />
-      </HomeCard>
-    ),
-
-    children: container ? (
-      <HomeChildren
-        kind={kind === "bhag" ? "bhag" : "area"}
-        entities={summary?.scope_entities}
-        settingsHref={settingsHref}
-        // Handed the rows this page already read. The slug goes instead only
-        // when that read failed, which is this card fetching once for itself
-        // so that it owns the error and the retry it offers for it.
-        {...(children
-          ? { rows: children }
-          : childrenFailed
-            ? { slug }
-            : {})}
-      />
-    ) : null,
-
-    partof: (
-      <HomePartOf
-        ancestors={ancestors ?? []}
-        // The trail arrives with the kind, from the same record.
-        loading={metaLoading || ancestors === undefined}
-        settingsHref={settingsHref}
-        onOpenSettings={onOpenSettings}
       />
     ),
 

@@ -132,12 +132,14 @@ describe("WorkspaceOverview", () => {
     );
   });
 
-  it("shows the four cards that mean something without a single space", async () => {
+  it("shows what is waiting, and not the other feeds", async () => {
     render(<WorkspaceOverview />);
     expect(await screen.findByText("Needs attention")).toBeInTheDocument();
-    expect(screen.getByText("Tagged for you")).toBeInTheDocument();
-    expect(screen.getByText("Latest updates")).toBeInTheDocument();
-    expect(await screen.findByText("Areas & projects")).toBeInTheDocument();
+    expect(screen.queryByText("Tagged for you")).not.toBeInTheDocument();
+    expect(screen.queryByText("Latest updates")).not.toBeInTheDocument();
+    expect(screen.queryByText("Areas & projects")).not.toBeInTheDocument();
+    expect(screen.queryByText("Open decisions")).not.toBeInTheDocument();
+    expect(screen.queryByText("Ask the agent")).not.toBeInTheDocument();
   });
 
   it("leaves behind the cards that need one wiki to be about", async () => {
@@ -163,12 +165,12 @@ describe("WorkspaceOverview", () => {
   it("divides the rows between the cards", async () => {
     render(<WorkspaceOverview />);
     expect(await screen.findByText("Unresolved thing")).toBeInTheDocument();
-    expect(screen.getByText("A page was written")).toBeInTheDocument();
+    expect(screen.queryByText("A page was written")).not.toBeInTheDocument();
   });
 
-  it("hands the spaces to the list rather than letting it fetch again", async () => {
+  it("reads the spaces with the digest rather than fetching them again", async () => {
     render(<WorkspaceOverview />);
-    expect(await screen.findByText("Example Area")).toBeInTheDocument();
+    await screen.findByText("Needs attention");
     const urls = (global.fetch as jest.Mock).mock.calls.map((call) => call[0]);
     expect(urls.filter((url) => String(url).includes("/children"))).toHaveLength(
       0,
@@ -180,10 +182,10 @@ describe("WorkspaceOverview", () => {
       Promise.resolve({ ok: false, json: () => Promise.reject() }),
     ) as unknown as typeof fetch;
     render(<WorkspaceOverview />);
-    // In each of the three row cards. Saying it once at the top and leaving
-    // three empty cards below would read as three different absences.
+    // On the one feed card. The sources and the people come from the same
+    // read, and they say so themselves rather than borrowing this absence.
     expect(await screen.findAllByText("Could not load activity")).toHaveLength(
-      3,
+      1,
     );
   });
 

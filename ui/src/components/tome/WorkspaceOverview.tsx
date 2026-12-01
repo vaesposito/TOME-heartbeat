@@ -3,11 +3,10 @@
 /**
  * The hub's Overview tab: a space's home page, read across every space at once.
  *
- * Some of the cards, not all of them. A card that puts a question to this
- * space's agent, or reads its roadmap page, has no answer when "this space"
- * is all of them; what survives the move up is everything made of rows — what
- * is waiting, what named the reader, what happened, and where — together with
- * the two that are roll-ups of the spaces below wherever they are read, being
+ * Some of the cards, not all of them. A card that reads one wiki's roadmap
+ * or its week's changes has no answer when "this space" is all of them; what
+ * survives the move up is what is waiting on the reader, together with the
+ * two that are roll-ups of the spaces below wherever they are read, being
  * what the work reads from and who answers for it. Which cards those are is
  * not decided here but declared on the cards themselves, so adding one to a
  * project's home is also the moment to say whether it means anything from up
@@ -31,7 +30,7 @@ import {
   rectSortingStrategy,
   sortableKeyboardCoordinates,
 } from "@dnd-kit/sortable";
-import { AtSign, CircleAlert, Newspaper, WifiOff } from "lucide-react";
+import { CircleAlert, WifiOff } from "lucide-react";
 import * as React from "react";
 
 import {
@@ -39,10 +38,7 @@ import {
   HomeEmpty,
   HomeSkeleton,
 } from "@/components/tome/home/HomeCard";
-import {
-  HomeChildren,
-  type ChildrenResponse,
-} from "@/components/tome/home/HomeChildren";
+import { type ChildrenResponse } from "@/components/tome/home/HomeChildren";
 import { HomeCustomizeBar } from "@/components/tome/home/HomeCustomizeBar";
 import { HomeNotificationList } from "@/components/tome/home/HomeNotificationRow";
 import { HomeSources } from "@/components/tome/home/HomeSources";
@@ -211,56 +207,6 @@ export function WorkspaceOverview() {
       </HomeCard>
     ),
 
-    tagged: (
-      <HomeCard
-        title="Tagged for you"
-        icon={<AtSign className="h-4 w-4" />}
-        count={feeds.tagged.length}
-      >
-        {before ?? (
-          <HomeNotificationList
-            items={feeds.tagged}
-            viewing=""
-            limit={ROWS}
-            onOpen={markRead}
-            newTab
-            empty={
-              <HomeEmpty
-                icon={<AtSign />}
-                headline="Nothing tagged you"
-                hint="A page or a decision that names you lands here, wherever it was written."
-              />
-            }
-          />
-        )}
-      </HomeCard>
-    ),
-
-    updates: (
-      <HomeCard
-        title="Latest updates"
-        icon={<Newspaper className="h-4 w-4" />}
-        count={feeds.updates.length}
-      >
-        {before ?? (
-          <HomeNotificationList
-            items={feeds.updates}
-            viewing=""
-            limit={ROWS}
-            onOpen={markRead}
-            newTab
-            empty={
-              <HomeEmpty
-                icon={<Newspaper />}
-                headline="Nothing has happened yet"
-                hint="Pages written, decisions recorded and milestones moved appear here as they happen."
-              />
-            }
-          />
-        )}
-      </HomeCard>
-    ),
-
     /*
       The two roll-ups, read off the same rows as the card below. Both answer
       the question a space's own home asks — what the work reads from, and who
@@ -284,28 +230,6 @@ export function WorkspaceOverview() {
         rollup={data?.spaces ?? null}
         settingsHref={SPACES}
         actionLabel="All spaces"
-      />
-    ),
-
-    /*
-      Given its rows rather than left to fetch them: they arrived with the
-      digest above, out of the one read that produced both.
-    */
-    children: (
-      <HomeChildren
-        kind="workspace"
-        newTab
-        settingsHref="/projects"
-        entities={data?.summary?.scope_entities}
-        {...(data
-          ? {
-              rows: {
-                children: data.spaces,
-                total: data.total,
-                withheld: data.withheld,
-              },
-            }
-          : {})}
       />
     ),
   };

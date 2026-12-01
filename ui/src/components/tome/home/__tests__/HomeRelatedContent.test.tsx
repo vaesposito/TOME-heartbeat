@@ -160,7 +160,6 @@ describe("HomeRelatedContent", () => {
     const ids = TOME_HOME_WIDGETS.map((widget) => widget.id);
 
     expect(widgetLabel("related")).toBe("Related content");
-    expect(widgetLabel("tagged")).toBe("Tagged for you");
     expect(ids[ids.indexOf("related") + 1]).toBe("changes");
   });
 });

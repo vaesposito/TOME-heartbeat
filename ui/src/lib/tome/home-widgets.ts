@@ -25,14 +25,8 @@ export type HomeScope = ProjectType | "workspace";
 
 export type TomeHomeWidgetId =
   | "about"
-  | "ask"
   | "attention"
-  | "tagged"
   | "changes"
-  | "decisions"
-  | "updates"
-  | "children"
-  | "partof"
   | "related"
   | "glance"
   | "milestones"
@@ -101,22 +95,6 @@ export const TOME_HOME_WIDGETS: readonly TomeHomeWidget[] = [
   // Pages that point here, beside the week's own record.
   { id: "related", label: "Related content", width: 1 },
   { id: "changes", label: "Changed this week", width: 1 },
-  { id: "ask", label: "Ask the agent", width: 2 },
-  { id: "tagged", label: "Tagged for you", width: 1, workspace: true },
-  { id: "decisions", label: "Open decisions", width: 1 },
-  { id: "updates", label: "Latest updates", width: 2, workspace: true },
-  {
-    id: "children",
-    label: "Areas & projects",
-    width: 2,
-    kinds: ["bhag", "area"],
-    workspace: true,
-  },
-  // Left out at the top of the tree: there is nothing above a BHAG, and a
-  // permanently empty card reads as something broken. A full row, because a
-  // trail is a path and the page is two columns — a half-width card present
-  // for two kinds and absent for the third would leave a hole.
-  { id: "partof", label: "Part of", width: 2, kinds: ["project", "area"] },
 ];
 
 const DEFAULT_ORDER: readonly TomeHomeWidgetId[] = TOME_HOME_WIDGETS.map(
