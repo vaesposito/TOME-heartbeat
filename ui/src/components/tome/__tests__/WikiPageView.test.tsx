@@ -420,6 +420,22 @@ describe("WikiPageView", () => {
     expect(screen.getByTestId("tome-page-kind")).toHaveTextContent("dynamic");
   });
 
+  it("opens the five impressions from the header, beside Edit", () => {
+    render(
+      <WikiPageView
+        slug="example-project"
+        path="roadmap.md"
+        markdown={"---\ntitle: Roadmap\nkind: dynamic\n---\nRoadmap content"}
+        onWrite={jest.fn().mockResolvedValue(undefined)}
+        onReload={jest.fn()}
+      />,
+    );
+
+    expect(screen.queryByText("5 impressions", { selector: "p" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "5 impressions" }));
+    expect(screen.getByText("5 people have seen this update")).toBeInTheDocument();
+  });
+
   it("says what the chosen kind means without the menu being opened", async () => {
     render(
       <WikiPageView

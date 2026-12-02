@@ -1171,7 +1171,17 @@ export function WikiPageView({
               </div>
             </>
           ) : (
-            <ViewOnlyTooltip viewOnly={!canEdit}>
+            <>
+              <button
+                type="button"
+                data-tour="page-impressions-toggle"
+                aria-pressed={showImpressions}
+                onClick={() => setShowImpressions((open) => !open)}
+                className="rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                5 impressions
+              </button>
+              <ViewOnlyTooltip viewOnly={!canEdit}>
               <button
                 type="button"
                 data-tour="page-edit"
@@ -1197,6 +1207,7 @@ export function WikiPageView({
                 Edit
               </button>
             </ViewOnlyTooltip>
+            </>
           )}
         </div>
       </div>

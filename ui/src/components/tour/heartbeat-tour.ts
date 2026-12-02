@@ -114,14 +114,12 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
   {
     id: "impressions",
     anchor: "page-impressions",
-    route: (subject) => {
-      const href = page(subject);
-      return href ? `${href}?impressions=1` : null;
-    },
+    opens: ["page-impressions-toggle"],
+    route: page,
     unavailable: NO_PAGE,
     title: "Five impressions, and who they were",
     body:
-      "Learn more on the notification opens this card. A count, the last few days, and the people who read the update.",
+      "5 impressions sits by Dynamic and Edit. It opens the count, the last few days, and the people who read the update.",
   },
   {
     id: "worklogs",

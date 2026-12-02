@@ -68,6 +68,7 @@ export type TourAnchor =
   | "home-followers"
   | "page-author"
   | "page-impressions"
+  | "page-impressions-toggle"
   | "page-reactions";
 
 /**
