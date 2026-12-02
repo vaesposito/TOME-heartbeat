@@ -25,6 +25,8 @@ import {
 } from "@/components/shared/MarkdownEditorModeToggle";
 import { MarkdownRenderer } from "@/components/shared/timeline/MarkdownRenderer";
 import { ContentReactions } from "@/components/tome/ContentReactions";
+import { creditFor } from "@/components/tome/people";
+import { UserCard } from "@/components/tome/UserCard";
 import {
   RichCodeEditor,
   type ReactCodeMirrorRef,
@@ -792,6 +794,14 @@ export function GistView({
           </div>
         )}
       </ScrollArea>
+      {!creating && gist ? (
+        <div className="px-8 pb-2">
+          {(() => {
+            const credit = creditFor(gist.updated_by || gist.author, slug);
+            return credit ? <UserCard person={credit.person} label={credit.label} /> : null;
+          })()}
+        </div>
+      ) : null}
       {!creating ? <ContentReactions target={`note:${slug}:${id ?? "draft"}`} /> : null}
       <TomeMediaInsertDialog
         open={mediaOpen}

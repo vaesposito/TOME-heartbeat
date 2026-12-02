@@ -1,0 +1,124 @@
+/**
+ * The people a reader can meet in the prototype.
+ *
+ * Each one has a portrait, a motto, the last thing they wrote, and the role
+ * they hold on each space. An edit names one of them; a page the agent wrote
+ * names the owner of that space instead.
+ */
+
+export interface SpaceRole {
+  space: string;
+  slug: string;
+  role: "Owner" | "Member";
+}
+
+export interface Person {
+  name: string;
+  email: string;
+  avatar: string;
+  motto: string;
+  lastContent: string;
+  roles: SpaceRole[];
+}
+
+const SPACES: { slug: string; space: string; owner: string }[] = [
+  { slug: "ship-weekly", space: "Ship something every week", owner: "Avery Quinn" },
+  { slug: "delivery-platform", space: "Delivery platform", owner: "Avery Quinn" },
+  { slug: "developer-experience", space: "Developer experience", owner: "Sam Okafor" },
+  { slug: "build-pipeline", space: "Build pipeline", owner: "Avery Quinn" },
+  { slug: "environment-fleet", space: "Environment fleet", owner: "Sam Okafor" },
+  { slug: "release-notes", space: "Release notes", owner: "Priya Raman" },
+  { slug: "local-dev-setup", space: "Local development setup", owner: "Sam Okafor" },
+  { slug: "review-practice", space: "Review practice", owner: "Avery Quinn" },
+  { slug: "incident-response", space: "Incident response", owner: "Jordan Bell" },
+  { slug: "on-call-rota", space: "On-call rota", owner: "Jordan Bell" },
+  { slug: "access-reviews", space: "Access reviews", owner: "Rowan Imani" },
+  { slug: "dependency-policy", space: "Dependency policy", owner: "Rowan Imani" },
+  { slug: "developer-research", space: "Developer research", owner: "Sam Okafor" },
+  { slug: "launch-notes", space: "Launch notes", owner: "Priya Raman" },
+];
+
+function rolesFor(name: string): SpaceRole[] {
+  return SPACES.map((space) => ({
+    space: space.space,
+    slug: space.slug,
+    role: space.owner === name ? "Owner" : "Member",
+  }));
+}
+
+export const PEOPLE: readonly Person[] = [
+  {
+    name: "Avery Quinn",
+    email: "avery.quinn@example.com",
+    avatar: "nibbles",
+    motto: "Ship the week in front of you",
+    lastContent: "Wrote up the gateway decision",
+    roles: rolesFor("Avery Quinn"),
+  },
+  {
+    name: "Sam Okafor",
+    email: "sam.okafor@example.com",
+    avatar: "hoot",
+    motto: "Make the first run easy",
+    lastContent: "Attached the onboarding repository",
+    roles: rolesFor("Sam Okafor"),
+  },
+  {
+    name: "Priya Raman",
+    email: "priya.raman@example.com",
+    avatar: "capy",
+    motto: "Write it down while it's true",
+    lastContent: "Moved the observability milestone",
+    roles: rolesFor("Priya Raman"),
+  },
+  {
+    name: "Jordan Bell",
+    email: "jordan.bell@example.com",
+    avatar: "paws",
+    motto: "The quiet ones need a name",
+    lastContent: "Noted the quiet onboarding project",
+    roles: rolesFor("Jordan Bell"),
+  },
+  {
+    name: "Rowan Imani",
+    email: "rowan.imani@example.com",
+    avatar: "bandit",
+    motto: "Name an owner before you leave",
+    lastContent: "Checked the retention question",
+    roles: rolesFor("Rowan Imani"),
+  },
+];
+
+function known(handle: string): Person | undefined {
+  const key = handle.trim().toLowerCase();
+  return PEOPLE.find(
+    (person) => person.email === key || person.name.toLowerCase() === key,
+  );
+}
+
+/** A person named by an email or a display name. An agent is not a person. */
+export function personByHandle(handle: string): Person | null {
+  const key = handle.trim().toLowerCase();
+  if (!key || key === "tome-agent" || key === "platform") return null;
+  const found = known(handle);
+  if (found) return found;
+  const email = key.includes("@") ? key : "";
+  const name = email
+    ? email.split("@")[0].replace(/[._-]+/g, " ")
+    : handle.trim();
+  return { name, email, avatar: "", motto: "", lastContent: "", roles: [] };
+}
+
+/** Who to credit under a page: the person who edited it, or the space owner. */
+export function creditFor(
+  updatedBy: string,
+  slug: string,
+): { person: Person; label: "Edited by" | "Owner" } | null {
+  const editor = personByHandle(updatedBy);
+  if (editor && known(updatedBy)) return { person: editor, label: "Edited by" };
+  if (editor?.email) return { person: editor, label: "Edited by" };
+  const owner = PEOPLE.find((person) =>
+    person.roles.some((role) => role.slug === slug && role.role === "Owner"),
+  );
+  return owner ? { person: owner, label: "Owner" } : null;
+}

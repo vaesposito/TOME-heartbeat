@@ -10,6 +10,9 @@ import {
   HomeTextLink,
   homeAction,
 } from "@/components/tome/home/HomeCard";
+import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
+import { personByHandle } from "@/components/tome/people";
+import { UserCardButton } from "@/components/tome/UserCard";
 import type { ChildRow } from "@/components/tome/home/HomeChildren";
 import { cn } from "@/lib/utils";
 
@@ -307,12 +310,14 @@ export function HomeTeam({
             />
           ) : (
             <ul className="flex flex-col gap-1.5">
-              {members.slice(0, SHOWN).map((member) => (
-                <li key={member.email} className="flex min-w-0 items-center gap-2">
+              {members.slice(0, SHOWN).map((member) => {
+                const portrait = personByHandle(member.name)?.avatar;
+                return (
+                <li key={member.email} className="flex min-w-0 items-start gap-2">
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-muted text-[10px] font-medium text-muted-foreground",
+                      "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full border bg-muted text-[10px] font-medium text-muted-foreground",
                     )}
                   >
                     {member.avatar_url ? (
@@ -322,23 +327,26 @@ export function HomeTeam({
                         alt=""
                         className="h-full w-full object-cover"
                       />
+                    ) : portrait ? (
+                      <WelcomeAvatar id={portrait} className="h-6 w-6" />
                     ) : (
                       initials(member)
                     )}
                   </span>
-                  <HomeTextLink
-                    href={`mailto:${member.email}`}
-                    className="min-w-0 flex-1 truncate text-xs font-normal"
+                  <UserCardButton
+                    handle={member.email || member.name}
+                    className="min-w-0 flex-1 truncate text-left text-xs font-normal text-foreground"
                   >
                     <span title={member.email}>{member.name}</span>
-                  </HomeTextLink>
+                  </UserCardButton>
                   {member.role !== "member" && (
                     <span className="shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] capitalize text-muted-foreground">
                       {member.role}
                     </span>
                   )}
                 </li>
-              ))}
+                );
+              })}
               {hidden > 0 && (
                 <li className="text-[11px] text-muted-foreground">
                   and {hidden} {hidden === 1 ? "other" : "others"}

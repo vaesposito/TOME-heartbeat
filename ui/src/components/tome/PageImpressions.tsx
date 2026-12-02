@@ -3,6 +3,10 @@
 import { Eye } from "lucide-react";
 import { useState } from "react";
 
+import { UserCardButton } from "@/components/tome/UserCard";
+import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
+import { personByHandle } from "@/components/tome/people";
+
 /**
  * Who has seen a page since it was updated.
  *
@@ -59,17 +63,29 @@ export function PageImpressions() {
       </div>
       <h3 className="mt-4 text-sm font-semibold text-muted-foreground">Recent viewers</h3>
       <ul className="mt-2 space-y-3">
-        {VIEWERS.map((viewer) => (
-          <li key={viewer.initials} className="flex items-center gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary">
-              {viewer.initials}
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate text-sm font-medium">{viewer.name}</span>
+        {VIEWERS.map((viewer) => {
+          const portrait = personByHandle(viewer.name)?.avatar;
+          return (
+          <li key={viewer.initials} className="flex items-start gap-3">
+            {portrait ? (
+              <WelcomeAvatar id={portrait} className="h-8 w-8 shrink-0" />
+            ) : (
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-semibold text-primary">
+                {viewer.initials}
+              </span>
+            )}
+            <span className="min-w-0 flex-1">
+              <UserCardButton
+                handle={viewer.name}
+                className="block truncate text-left text-sm font-medium"
+              >
+                {viewer.name}
+              </UserCardButton>
               <span className="block text-xs text-muted-foreground">{viewer.when} · Engaged</span>
             </span>
           </li>
-        ))}
+          );
+        })}
       </ul>
       {more ? (
         <p className="mt-3 text-xs leading-5 text-muted-foreground">

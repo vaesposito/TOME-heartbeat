@@ -5,6 +5,9 @@ import { useEffect, useState } from "react";
 
 import { PanelShell } from "@/components/tome/PanelHeader";
 import { TomeEmpty } from "@/components/tome/TomeEmpty";
+import { personByHandle } from "@/components/tome/people";
+import { UserCardButton } from "@/components/tome/UserCard";
+import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
 
 /**
  * What each person on the team has been doing.
@@ -104,19 +107,27 @@ export function WorklogsPanel({ slug }: { slug: string }) {
           {members.map((member) => {
             const role = roleLabel(member.role);
             const entries = member.entries ?? [];
+            const portrait = personByHandle(member.name)?.avatar;
             return (
               <li
                 key={member.email || member.name}
                 className="rounded-xl border border-border bg-card"
               >
                 <header className="flex items-center gap-3 border-b border-border px-4 py-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-                    {initials(member.name)}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-foreground">
-                      {member.name}
+                  {portrait ? (
+                    <WelcomeAvatar id={portrait} className="h-9 w-9 shrink-0" />
+                  ) : (
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                      {initials(member.name)}
                     </span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <UserCardButton
+                      handle={member.email || member.name}
+                      className="block truncate text-left text-sm font-semibold text-foreground"
+                    >
+                      {member.name}
+                    </UserCardButton>
                     {role ? (
                       <span className="block text-xs text-muted-foreground">{role}</span>
                     ) : null}

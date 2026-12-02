@@ -20,6 +20,8 @@ import {
   type ReactCodeMirrorRef,
 } from "@/components/skills/workspace/RichCodeEditor";
 import { ContentReactions } from "@/components/tome/ContentReactions";
+import { creditFor } from "@/components/tome/people";
+import { UserCard } from "@/components/tome/UserCard";
 import { PageImpressions } from "@/components/tome/PageImpressions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1348,6 +1350,11 @@ export function WikiPageView({
             )}
           </div>
         </ScrollArea>
+        {(() => {
+          const updatedBy = frontmatter.updated_by;
+          const credit = creditFor(typeof updatedBy === "string" ? updatedBy : "", slug);
+          return credit ? <UserCard person={credit.person} label={credit.label} /> : null;
+        })()}
         <ContentReactions target={`page:${slug}:${path}`} />
       </div>
       {/* One `#` trigger, one picker over real spaces: a tag typed as free
