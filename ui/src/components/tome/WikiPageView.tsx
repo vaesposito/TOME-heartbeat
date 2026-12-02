@@ -19,6 +19,7 @@ import {
   RichCodeEditor,
   type ReactCodeMirrorRef,
 } from "@/components/skills/workspace/RichCodeEditor";
+import { ContentReactions } from "@/components/tome/ContentReactions";
 import { PageImpressions } from "@/components/tome/PageImpressions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1347,6 +1348,7 @@ export function WikiPageView({
             )}
           </div>
         </ScrollArea>
+        <ContentReactions target={`page:${slug}:${path}`} />
       </div>
       {/* One `#` trigger, one picker over real spaces: a tag typed as free
           text could name a space that does not exist, and would then be

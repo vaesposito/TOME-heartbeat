@@ -24,6 +24,7 @@ import {
   type MarkdownDocumentEditorMode,
 } from "@/components/shared/MarkdownEditorModeToggle";
 import { MarkdownRenderer } from "@/components/shared/timeline/MarkdownRenderer";
+import { ContentReactions } from "@/components/tome/ContentReactions";
 import {
   RichCodeEditor,
   type ReactCodeMirrorRef,
@@ -791,6 +792,7 @@ export function GistView({
           </div>
         )}
       </ScrollArea>
+      {!creating ? <ContentReactions target={`note:${slug}:${id ?? "draft"}`} /> : null}
       <TomeMediaInsertDialog
         open={mediaOpen}
         onOpenChange={setMediaOpen}

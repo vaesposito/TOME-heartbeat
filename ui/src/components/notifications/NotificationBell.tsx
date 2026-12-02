@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
 
+import { NotificationActions } from "@/components/notifications/NotificationActions";
 import { NotificationFacts } from "@/components/notifications/NotificationFacts";
 import { UnreadDot } from "@/components/notifications/UnreadDot";
 import { NOTIFICATION_SETTINGS_HREF } from "@/components/settings/settings-routes";
@@ -152,6 +153,7 @@ function NotificationItem({
 
         <NotificationFacts notification={notification} emphasize={!notification.read} />
       </button>
+      <NotificationActions notification={notification} />
     </li>
   );
 }
