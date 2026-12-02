@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
 import { gateNear, GATES, RACE_LENGTH, startRace, stepRace, type RaceState } from "@/components/projects/medal-race";
@@ -81,7 +81,10 @@ export function MedalCompany({
       ) : null}
       <Dialog open={rival !== null} onOpenChange={(next) => { if (!next) setRival(null); }}>
         {rival ? (
-          <DialogContent className="max-w-md">
+          <DialogContent
+            className="max-w-3xl"
+            style={{ width: "min(56rem, calc(100vw - 2rem))", maxWidth: "56rem" }}
+          >
             <DialogHeader>
               <DialogTitle>Race {rival.name}</DialogTitle>
               <DialogDescription>Arrows jump the gates.</DialogDescription>
@@ -99,6 +102,22 @@ export function MedalCompany({
   );
 }
 
+/** Move the runners on the track. The portraits stay mounted. */
+function paintLane(root: HTMLElement | null, racer: RaceState["you"]) {
+  if (!root) return;
+  const width = root.clientWidth || 640;
+  const px = Math.max(8, (width - 96) / 36);
+  const hop = Math.min(72, root.clientHeight * 0.42);
+  const runner = root.querySelector<HTMLElement>("[data-runner]");
+  if (runner) runner.style.transform = `translateY(${-(racer.y / 12) * hop}px)`;
+  root.querySelectorAll<HTMLElement>("[data-gate]").forEach((gate) => {
+    const at = Number(gate.dataset.gate);
+    gate.style.transform = `translateX(${64 + (at - racer.progress) * px}px)`;
+  });
+  const reading = root.querySelector<HTMLElement>("[data-reading]");
+  if (reading) reading.textContent = `${reading.dataset.name} ${Math.min(RACE_LENGTH, Math.round(racer.progress))}`;
+}
+
 function MedalRace({
   rival,
   youAvatar,
@@ -110,43 +129,66 @@ function MedalRace({
   youPhoto: string | null;
   onBack: () => void;
 }) {
-  const [race, setRace] = useState<RaceState>(() => startRace(rival.name));
+  const race = useRef<RaceState>(startRace(rival.name));
   const jump = useRef(false);
+  const youLane = useRef<HTMLDivElement>(null);
+  const themLane = useRef<HTMLDivElement>(null);
+  const hint = useRef<HTMLSpanElement>(null);
+  const [outcome, setOutcome] = useState<string | null>(null);
 
   useEffect(() => {
-    if (race.done) return;
-    const id = window.setInterval(() => {
-      const hop = jump.current;
-      jump.current = false;
-      setRace((current) => stepRace(current, hop));
-    }, 70);
-    return () => window.clearInterval(id);
-  }, [race.done, rival.name]);
-
-  function hop() {
-    if (race.done) return;
-    jump.current = true;
-  }
+    if (outcome) return;
+    let frame = 0;
+    let last = 0;
+    let wait = 0;
+    const loop = (now: number) => {
+      frame = window.requestAnimationFrame(loop);
+      if (last === 0) last = now;
+      wait += Math.min(50, now - last);
+      last = now;
+      while (wait >= 70 && !race.current.done) {
+        wait -= 70;
+        const hop = jump.current;
+        jump.current = false;
+        race.current = stepRace(race.current, hop);
+      }
+      paintLane(themLane.current, race.current.them);
+      paintLane(youLane.current, race.current.you);
+      if (hint.current) {
+        hint.current.textContent = gateNear(race.current.you.progress)
+          ? "A gate is close."
+          : "Arrows jump the gates.";
+      }
+      if (!race.current.done) return;
+      const winner = race.current.winner;
+      setOutcome(
+        winner === "you"
+          ? "You got there first."
+          : winner === "them"
+            ? `${rival.name} got there first.`
+            : "You finished together.",
+      );
+    };
+    frame = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(frame);
+  }, [outcome, rival.name]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
+      if (race.current.done) return;
       if (event.key === " " || event.key.startsWith("Arrow")) {
         event.preventDefault();
-        hop();
+        jump.current = true;
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [race.done]);
+  }, []);
 
-  const outcome =
-    race.winner === "you"
-      ? "You got there first."
-      : race.winner === "them"
-        ? `${rival.name} got there first.`
-        : race.winner === "tie"
-          ? "You finished together."
-          : null;
+  function hop() {
+    if (race.current.done) return;
+    jump.current = true;
+  }
 
   return (
     <div className="mt-1">
@@ -155,18 +197,18 @@ function MedalRace({
           Back
         </button>
       </div>
-      <div className="relative mt-2 h-28 overflow-hidden rounded-lg bg-[#07090E]">
+      <div className="relative mt-2 h-80 overflow-hidden rounded-lg bg-[#07090E]">
         {STARS.map(([x, y]) => (
           <span
             key={`${x}-${y}`}
             className="absolute h-0.5 w-0.5 rounded-full bg-[#E8EEF8]"
-            style={{ left: `${x}%`, top: y }}
+            style={{ left: `${x}%`, top: `${y}%` }}
           />
         ))}
-        <Lane name={rival.name} avatar={rival.avatar} racer={race.them} top />
-        <Lane name="You" avatar={youAvatar} photo={youPhoto} racer={race.you} />
+        <Lane laneRef={themLane} name={rival.name} avatar={rival.avatar} top />
+        <Lane laneRef={youLane} name="You" avatar={youAvatar} photo={youPhoto} />
       </div>
-      <div className="mt-2 flex items-center gap-2">
+      <div className="mt-3 flex items-center gap-2">
         {outcome ? (
           <p className="text-sm" aria-live="polite">
             {outcome}
@@ -183,14 +225,17 @@ function MedalRace({
         {outcome ? (
           <button
             type="button"
-            onClick={() => setRace(startRace(rival.name))}
+            onClick={() => {
+              race.current = startRace(rival.name);
+              setOutcome(null);
+            }}
             className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground hover:text-foreground"
           >
             Race again
           </button>
         ) : (
-          <span className="text-xs text-muted-foreground">
-            {gateNear(race.you.progress) ? "A gate is close." : "Arrows jump the gates."}
+          <span ref={hint} className="text-xs text-muted-foreground">
+            Arrows jump the gates.
           </span>
         )}
       </div>
@@ -199,41 +244,33 @@ function MedalRace({
 }
 
 function Lane({
+  laneRef,
   name,
   avatar,
   photo,
-  racer,
   top = false,
 }: {
+  laneRef: RefObject<HTMLDivElement | null>;
   name: string;
   avatar: string;
   photo?: string | null;
-  racer: RaceState["you"];
   top?: boolean;
 }) {
   return (
-    <div className={`absolute inset-x-0 h-1/2 ${top ? "top-0" : "bottom-0"}`}>
-      <span className="absolute inset-x-0 bottom-1 h-px bg-[#F8FBFF]/20" />
-      {GATES.map((at) => {
-        const x = 28 + (at - racer.progress) * 4;
-        if (x < -12 || x > 520) return null;
-        return (
-          <span
-            key={at}
-            className="absolute bottom-1 h-4 w-1.5 rounded-sm bg-[#F6D7A8]"
-            style={{ left: x }}
-          />
-        );
-      })}
-      <span
-        className="absolute bottom-1 left-4"
-        style={{ transform: `translateY(${-racer.y * 3}px)` }}
-        aria-hidden="true"
-      >
-        <WelcomeAvatar id={avatar} photo={photo} className="h-6 w-6" />
+    <div ref={laneRef} className={`absolute inset-x-0 h-1/2 ${top ? "top-0" : "bottom-0"}`}>
+      <span className="absolute inset-x-3 bottom-3 h-px bg-[#F8FBFF]/20" />
+      {GATES.map((at) => (
+        <span
+          key={at}
+          data-gate={at}
+          className="absolute bottom-3 left-0 h-8 w-2 rounded-sm bg-[#F6D7A8]"
+        />
+      ))}
+      <span data-runner className="absolute bottom-3 left-6" aria-hidden="true">
+        <WelcomeAvatar id={avatar} photo={photo} className="h-12 w-12" />
       </span>
-      <span className="sr-only">
-        {name} {Math.min(RACE_LENGTH, Math.round(racer.progress))}
+      <span className="sr-only" data-reading data-name={name}>
+        {name} 0
       </span>
     </div>
   );
