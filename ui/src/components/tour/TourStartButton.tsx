@@ -219,8 +219,13 @@ export function TourMenu({
                               className="flex w-full items-center gap-3 rounded-lg border border-border bg-background/40 px-3.5 py-3 text-left transition-colors hover:bg-muted"
                             >
                               <span className="min-w-0 flex-1">
-                                <span className="block text-sm font-semibold text-foreground">
-                                  {tour.name}
+                                <span className="flex items-baseline gap-2 text-sm font-semibold text-foreground">
+                                  <span>{tour.name}</span>
+                                  {tour.id === "heartbeat" ? (
+                                    <span className="font-normal tracking-wide text-muted-foreground" aria-hidden="true">
+                                      ـ٨♡٨ـ
+                                    </span>
+                                  ) : null}
                                 </span>
                                 <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
                                   {tour.blurb}
