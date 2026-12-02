@@ -154,17 +154,15 @@ export function ProfileView() {
             </p>
           </div>
         </div>
+        <div className="mt-6">
+          <MedalPath current={current.id} />
+        </div>
+        <div className="mt-6">
+          <MedalCompany tier={current.id} youAvatar={avatar} youPhoto={photo} />
+        </div>
       </section>
 
       <section className="mt-4 rounded-xl border border-border bg-card p-4">
-        <MedalPath current={current.id} />
-      </section>
-
-      <section className="mt-4 rounded-xl border border-border bg-card p-4">
-        <MedalCompany tier={current.id} youAvatar={avatar} youPhoto={photo} />
-      </section>
-
-      <section className="mt-8">
         <h2 className="text-sm font-semibold">Your look</h2>
         <form
           className="mt-3"
