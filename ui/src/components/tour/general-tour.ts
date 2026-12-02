@@ -99,8 +99,8 @@ export const GENERAL_TOUR: readonly TourStep[] = [
     id: "mcp",
     anchor: "hub-mcp",
     route: () => "/projects",
-    title: "Take all of it into your coding agent",
+    title: "Take TOME into the tools you already use",
     body:
-      "Connect over MCP and your agent can read the wiki, post to a space's activity, and update pages while you work — no copy-paste, and no second place to keep what it learns.",
+      "Use TOME opens two ways in. Connect via MCP and a coding agent can read the wiki, post to a space, and update pages. Push-to-TOME is the app, for sending work in from outside.",
   },
 ];

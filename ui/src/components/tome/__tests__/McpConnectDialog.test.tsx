@@ -11,10 +11,30 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 
-import { McpConnectDialog } from "../McpConnectDialog";
+import { McpConnectDialog, UseTomeMenu } from "../McpConnectDialog";
 
 afterEach(() => {
   jest.restoreAllMocks();
+});
+
+describe("Use TOME", () => {
+  it("offers MCP and the Push-to-TOME app", () => {
+    render(<UseTomeMenu />);
+
+    fireEvent.click(screen.getByRole("button", { name: /use tome/i }));
+
+    expect(screen.getByRole("button", { name: /connect via mcp/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /push-to-tome app/i })).toBeInTheDocument();
+  });
+
+  it("opens the MCP setup from the menu", () => {
+    render(<UseTomeMenu />);
+
+    fireEvent.click(screen.getByRole("button", { name: /use tome/i }));
+    fireEvent.click(screen.getByRole("button", { name: /connect via mcp/i }));
+
+    expect(screen.getByRole("dialog")).toHaveTextContent("Connect via MCP");
+  });
 });
 
 describe("McpConnectDialog", () => {

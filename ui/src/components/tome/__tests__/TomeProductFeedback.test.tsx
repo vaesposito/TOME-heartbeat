@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  *
- * The catalogue's welcome band offers Send feedback next to Connect via MCP:
+ * The catalogue's welcome band offers Send feedback next to Use TOME:
  * both at the band's one size, and the feedback button opening the product
  * feedback dialog TOME already has rather than a second path of its own.
  */
@@ -9,7 +9,7 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 
-import { McpConnectDialog } from "../McpConnectDialog";
+import { UseTomeMenu } from "../McpConnectDialog";
 import { TomeProductFeedback } from "../TomeProductFeedback";
 
 jest.mock("@/lib/config", () => ({
@@ -47,20 +47,23 @@ jest.mock("next/navigation", () => ({
 function WelcomeBandActions() {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <McpConnectDialog />
+      <UseTomeMenu />
       <TomeProductFeedback variant="link" />
     </div>
   );
 }
 
 describe("TOME welcome band feedback action", () => {
-  it("stands beside Connect via MCP at the band's size", () => {
+  it("stands beside Use TOME at the band's size", () => {
     render(<WelcomeBandActions />);
 
-    const mcp = screen.getByRole("button", { name: /connect via mcp/i });
+    const mcp = screen.getByRole("button", { name: /use tome/i });
     const feedback = screen.getByRole("button", { name: /send feedback/i });
 
-    expect(feedback.parentElement).toBe(mcp.parentElement);
+    // The menu wraps its own button, so the row is that wrapper's parent.
+    expect(feedback.parentElement).toBe(mcp.parentElement?.parentElement);
+    // Ahead of it, which is what leaves connecting an agent against the tour
+    // at the end of the row.
     expect(mcp.compareDocumentPosition(feedback)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );

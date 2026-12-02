@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Plug } from "lucide-react";
+import { ChevronDown, Download, Plug } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HUB_CTA_CLASS } from "@/components/projects/hub-cta";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { buildMcpRemoteOAuthArgs } from "@/lib/tome/mcpb/manifest";
 import { cn } from "@/lib/utils";
 
@@ -125,12 +126,85 @@ function connectorStudioConfig(endpoint: string, token: string): string {
   );
 }
 
+const USE_TOME_ITEM =
+  "flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm text-foreground hover:bg-muted";
+
+/**
+ * Ways to take TOME into the tools someone already works in.
+ *
+ * One button, because connecting an agent and installing an app are the
+ * same kind of step. The two ways stay inside it.
+ */
+export function UseTomeMenu({
+  initialMcpOpen = false,
+}: {
+  initialMcpOpen?: boolean;
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [mcpOpen, setMcpOpen] = useState(initialMcpOpen);
+
+  return (
+    <>
+      <Popover open={menuOpen} onOpenChange={setMenuOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            variant="outline"
+            size="sm"
+            className={cn(
+              HUB_CTA_CLASS,
+              "text-muted-foreground hover:text-foreground",
+            )}
+            data-tour="hub-mcp"
+          >
+            Use TOME
+            <ChevronDown className="h-4 w-4" aria-hidden />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-60 p-1">
+          <button
+            type="button"
+            className={USE_TOME_ITEM}
+            onClick={() => {
+              setMenuOpen(false);
+              setMcpOpen(true);
+            }}
+          >
+            <Plug className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            Connect via MCP
+          </button>
+          <button
+            type="button"
+            className={USE_TOME_ITEM}
+            onClick={() => setMenuOpen(false)}
+          >
+            <Download className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+            Push-to-TOME app
+          </button>
+        </PopoverContent>
+      </Popover>
+      <McpConnectDialog open={mcpOpen} onOpenChange={setMcpOpen} showTrigger={false} />
+    </>
+  );
+}
+
 export function McpConnectDialog({
   initialOpen = false,
+  open: openProp,
+  onOpenChange,
+  showTrigger = true,
 }: {
   initialOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** The catalogue offers this dialog from Use TOME, which has its own button. */
+  showTrigger?: boolean;
 }) {
-  const [open, setOpen] = useState(initialOpen);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(initialOpen);
+  const open = openProp ?? uncontrolledOpen;
+  function setOpen(next: boolean) {
+    onOpenChange?.(next);
+    if (openProp === undefined) setUncontrolledOpen(next);
+  }
   const [tomeToken, setTomeToken] = useState<string | null>(null);
   const [tokenError, setTokenError] = useState<string | null>(null);
   const [mintingToken, setMintingToken] = useState(false);
@@ -163,22 +237,14 @@ export function McpConnectDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {/* Shaped like the rest of the catalogue's welcome band, from the
-            one definition the band shares. */}
-        <Button
-          variant="outline"
-          size="sm"
-          className={cn(
-            HUB_CTA_CLASS,
-            "text-muted-foreground hover:text-foreground",
-          )}
-          data-tour="hub-mcp"
-        >
-          <Plug className="h-4 w-4" />
-          Connect via MCP
-        </Button>
-      </DialogTrigger>
+      {showTrigger ? (
+        <DialogTrigger asChild>
+          <Button variant="outline" size="sm">
+            <Plug className="h-4 w-4" />
+            Connect via MCP
+          </Button>
+        </DialogTrigger>
+      ) : null}
       <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">

@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 import { SpaceCreationFlow } from "@/components/projects/SpaceCreationFlow";
-import { McpConnectDialog } from "@/components/tome/McpConnectDialog";
+import { UseTomeMenu } from "@/components/tome/McpConnectDialog";
 import { OnboardingModal } from "@/components/tome/OnboardingModal";
 import { TourMenu } from "@/components/tour/TourStartButton";
 import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
@@ -922,7 +922,7 @@ export function ProjectsHub() {
                   toolbar: connecting an agent is something you do to the
                   whole of TOME, not to the list of projects, and here it is
                   offered from every tab instead of only one. */}
-              <McpConnectDialog initialOpen={searchParams.get("mcp") === "1"} />
+              <UseTomeMenu initialMcpOpen={searchParams.get("mcp") === "1"} />
               {/* Next to connecting an agent, because both are things a
                   reader does to TOME itself rather than to a project, and
                   the two read as a pair at the same size. */}

@@ -40,7 +40,7 @@ export function TomeProductFeedback({
   const trigger =
     variant === "link" ? (
       // Shaped from the welcome band's one definition, so it stands level
-      // with Connect via MCP next to it rather than at a size of its own.
+      // with Use TOME next to it rather than at a size of its own.
       <Button
         type="button"
         variant="outline"

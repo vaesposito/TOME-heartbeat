@@ -1,7 +1,7 @@
 /**
  * The shape of every button in the catalogue's welcome band.
  *
- * Settings, Connect via MCP and the tour are three different kinds of
+ * Settings, Use TOME and the tour are three different kinds of
  * element — a link, a dialog trigger, a popover trigger — in three different
  * files, and each had been given its own height, padding and type size. They
  * drifted, as three copies of a measurement do, and the row read as
