@@ -24,4 +24,16 @@ describe("the profile", () => {
     expect(readWelcome()?.role).toBe("Build lead");
     expect(save).toBeDisabled();
   });
+
+  it("opens the others on this medal, and a race against one of them", () => {
+    render(<ProfileView />);
+
+    fireEvent.click(screen.getByRole("button", { name: "See who else has Silver" }));
+
+    expect(screen.getByText("Priya Raman")).toBeInTheDocument();
+    expect(screen.queryByText("Sam Okafor")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Race Priya Raman" }));
+    expect(screen.getByRole("button", { name: "Jump" })).toBeInTheDocument();
+  });
 });

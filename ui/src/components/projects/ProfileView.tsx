@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { MedalCompany } from "@/components/projects/MedalCompany";
 import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
 import {
   readWelcome,
@@ -153,6 +154,7 @@ export function ProfileView() {
             </div>
           </div>
           <MedalPath current={current.id} />
+          <MedalCompany tier={current.id} youAvatar={avatar} youPhoto={photo} />
         </div>
       </section>
 

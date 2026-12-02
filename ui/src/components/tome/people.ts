@@ -120,6 +120,11 @@ export const PEOPLE: readonly Person[] = [
 export const READER_NAME =
   PEOPLE.find((person) => person.email === READER_EMAIL)?.name ?? "You";
 
+/** Everyone else on the medal you hold. */
+export function sameMedal(tier: MedalTier): Person[] {
+  return PEOPLE.filter((person) => person.medal === tier && person.email !== READER_EMAIL);
+}
+
 function known(handle: string): Person | undefined {
   const key = handle.trim().toLowerCase();
   return PEOPLE.find(
