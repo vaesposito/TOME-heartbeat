@@ -54,7 +54,7 @@ export const PEOPLE: readonly Person[] = [
   {
     name: "Avery Quinn",
     email: "avery.quinn@example.com",
-    avatar: "nibbles",
+    avatar: "rune",
     motto: "Ship the week in front of you",
     lastContent: "Wrote up the gateway decision",
     medal: "silver",
@@ -63,7 +63,7 @@ export const PEOPLE: readonly Person[] = [
   {
     name: "Sam Okafor",
     email: "sam.okafor@example.com",
-    avatar: "hoot",
+    avatar: "comet",
     motto: "Make the first run easy",
     lastContent: "Attached the onboarding repository",
     medal: "gold",
@@ -72,7 +72,7 @@ export const PEOPLE: readonly Person[] = [
   {
     name: "Priya Raman",
     email: "priya.raman@example.com",
-    avatar: "capy",
+    avatar: "visor",
     motto: "Write it down while it's true",
     lastContent: "Moved the observability milestone",
     medal: "silver",
@@ -81,7 +81,7 @@ export const PEOPLE: readonly Person[] = [
   {
     name: "Jordan Bell",
     email: "jordan.bell@example.com",
-    avatar: "paws",
+    avatar: "helm",
     motto: "The quiet ones need a name",
     lastContent: "Noted the quiet onboarding project",
     medal: "bronze",
@@ -90,7 +90,7 @@ export const PEOPLE: readonly Person[] = [
   {
     name: "Rowan Imani",
     email: "rowan.imani@example.com",
-    avatar: "bandit",
+    avatar: "quark",
     motto: "Name an owner before you leave",
     lastContent: "Checked the retention question",
     medal: "bronze",

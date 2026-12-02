@@ -19,7 +19,7 @@ describe("a welcome picture", () => {
     );
     expect(readWelcome()?.avatar).toBeNull();
 
-    saveWelcome({ avatar: "nibbles", motto: "Short" });
-    expect(readWelcome()).toMatchObject({ avatar: "nibbles", motto: "Short", photo: null });
+    saveWelcome({ avatar: "rune", motto: "Short" });
+    expect(readWelcome()).toMatchObject({ avatar: "rune", motto: "Short", photo: null });
   });
 });

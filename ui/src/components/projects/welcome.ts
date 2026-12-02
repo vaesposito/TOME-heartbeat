@@ -12,17 +12,17 @@ export const MOTTO_MAX = 80;
 export interface WelcomeAvatar {
   id: string;
   name: string;
-  /** Animals and caped animals, which is the whole of the set. */
-  kind: "animal" | "hero";
+  /** A mark, not a face: the whole set is drawn to read on a dark ground. */
+  kind: "sigil";
 }
 
 export const WELCOME_AVATARS: readonly WelcomeAvatar[] = [
-  { id: "nibbles", name: "Nibbles", kind: "animal" },
-  { id: "hoot", name: "Hoot", kind: "animal" },
-  { id: "capy", name: "Capy", kind: "animal" },
-  { id: "paws", name: "Captain Paws", kind: "hero" },
-  { id: "bandit", name: "Bandit", kind: "hero" },
-  { id: "toad", name: "Thunder Toad", kind: "hero" },
+  { id: "rune", name: "Rune", kind: "sigil" },
+  { id: "comet", name: "Comet", kind: "sigil" },
+  { id: "visor", name: "Visor", kind: "sigil" },
+  { id: "helm", name: "Helm", kind: "sigil" },
+  { id: "quark", name: "Quark", kind: "sigil" },
+  { id: "bolt", name: "Bolt", kind: "sigil" },
 ];
 
 /** A picture the reader supplied, redrawn by us as a small JPEG. */

@@ -42,12 +42,12 @@ describe("the welcome", () => {
     const onFirstTime = jest.fn();
     render(<WelcomeModal open onFirstTime={onFirstTime} onEnter={jest.fn()} />);
 
-    await user.click(screen.getByRole("button", { name: "Nibbles" }));
+    await user.click(screen.getByRole("button", { name: "Rune" }));
     await user.type(screen.getByLabelText("Motto"), "Keep the week short");
     await user.click(screen.getByRole("button", { name: "1st time flow" }));
 
     expect(onFirstTime).toHaveBeenCalledWith({
-      avatar: "nibbles",
+      avatar: "rune",
       motto: "Keep the week short",
       photo: null,
     });
