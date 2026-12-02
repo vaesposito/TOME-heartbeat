@@ -69,7 +69,8 @@ export type TourAnchor =
   | "page-author"
   | "page-impressions"
   | "page-impressions-toggle"
-  | "page-reactions";
+  | "page-reactions"
+  | "hub-push-app";
 
 /**
  * What a tour had to look up before it could run.

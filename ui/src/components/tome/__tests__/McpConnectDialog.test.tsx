@@ -24,7 +24,10 @@ describe("Use TOME", () => {
     fireEvent.click(screen.getByRole("button", { name: /use tome/i }));
 
     expect(screen.getByRole("button", { name: /connect via mcp/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /push-to-tome app/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /push-to-tome app/i })).toHaveAttribute(
+      "data-tour",
+      "hub-push-app",
+    );
   });
 
   it("opens the MCP setup from the menu", () => {

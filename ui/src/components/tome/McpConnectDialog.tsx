@@ -174,6 +174,7 @@ export function UseTomeMenu({
           </button>
           <button
             type="button"
+            data-tour="hub-push-app"
             className={USE_TOME_ITEM}
             onClick={() => setMenuOpen(false)}
           >

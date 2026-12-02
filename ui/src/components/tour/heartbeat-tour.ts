@@ -114,4 +114,13 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
     body:
       "Each person starts closed: a name, a role, and how much they wrote. Open a row to read the log.",
   },
+  {
+    id: "push-app",
+    anchor: "hub-push-app",
+    opens: ["hub-mcp"],
+    route: () => "/projects",
+    title: "Push to the TOME app",
+    body:
+      "Use TOME opens it. Push-to-TOME is the app for sending work in from outside.",
+  },
 ];

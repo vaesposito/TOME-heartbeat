@@ -14,11 +14,14 @@ describe("the heartbeat walkthrough", () => {
       "page-reactions",
       "impressions",
       "worklogs",
+      "push-app",
     ]);
   });
 
   it("keeps the profile off a project", () => {
     const subject = { slug: null, pagePath: null, otherSlug: null };
     expect(HEARTBEAT_TOUR.find((step) => step.id === "streak")?.route?.(subject)).toBe("/profile");
+    expect(HEARTBEAT_TOUR.find((step) => step.id === "push-app")?.route?.(subject)).toBe("/projects");
+    expect(HEARTBEAT_TOUR.find((step) => step.id === "push-app")?.opens).toEqual(["hub-mcp"]);
   });
 });
