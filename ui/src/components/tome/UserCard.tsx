@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
+import Link from "next/link";
 
 import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
 import { readWelcome, WELCOME_EVENT, type WelcomeProfile } from "@/components/projects/welcome";
 import { medalById } from "@/components/tome/medals";
 import { MedalArt } from "@/components/tome/marks";
-import { personByHandle, type Person } from "@/components/tome/people";
+import { personByHandle, type Person, type SpaceRole } from "@/components/tome/people";
+import { cn } from "@/lib/utils";
 
 /**
  * A person, as a reader meets them.
@@ -27,13 +30,45 @@ function initials(name: string): string {
   return letters.join("") || "?";
 }
 
+function SpaceLink({ role }: { role: SpaceRole }) {
+  return (
+    <Link
+      href={`/projects/${role.slug}/tome`}
+      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card py-0.5 pl-1 pr-2.5 text-xs text-foreground shadow-sm hover:border-primary/50"
+    >
+      <span
+        aria-hidden
+        className="h-4 w-4 rounded-md bg-gradient-to-br from-sky-400 via-slate-900 to-amber-500"
+      />
+      {role.space}
+    </Link>
+  );
+}
+
+function RoleLinks({ title, roles }: { title: string; roles: SpaceRole[] }) {
+  if (roles.length === 0) return null;
+  return (
+    <div className="mt-2">
+      <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">{title}</p>
+      <div className="mt-1 flex flex-wrap gap-1.5">
+        {roles.map((role) => (
+          <SpaceLink key={role.slug} role={role} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function UserCard({
   person,
   label,
+  collapsible = false,
 }: {
   person: Person;
   /** Why this card is here: the last editor, or the owner of the space. */
   label?: string;
+  /** Under a title, the card starts closed and opens on the name. */
+  collapsible?: boolean;
 }) {
   const [welcome, setWelcome] = useState<WelcomeProfile | null>(null);
 
@@ -50,6 +85,56 @@ export function UserCard({
   const medal = person.medal ? medalById(person.medal) : null;
   const owners = person.roles.filter((role) => role.role === "Owner");
   const members = person.roles.filter((role) => role.role === "Member");
+  const [open, setOpen] = useState(!collapsible);
+
+  const portrait = avatar ? (
+    <WelcomeAvatar id={avatar} photo={yours ? welcome.photo : null} className="h-8 w-8 shrink-0" />
+  ) : (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-[10px] font-semibold text-primary">
+      {initials(person.name)}
+    </span>
+  );
+
+  const details = (
+    <div className="pt-2">
+      {motto ? <p className="text-xs text-muted-foreground">{motto}</p> : null}
+      {person.lastContent ? (
+        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-2 py-1 text-xs">
+          <span aria-hidden className="h-3.5 w-3.5 rounded-sm bg-gradient-to-br from-amber-200 to-amber-700" />
+          {person.lastContent}
+        </p>
+      ) : null}
+      <RoleLinks title="Owner" roles={owners} />
+      <RoleLinks title="Member" roles={members} />
+    </div>
+  );
+
+  if (collapsible) {
+    return (
+      <div className="border-b border-border px-5">
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen((current) => !current)}
+          className="flex w-full items-center gap-2 py-2 text-left"
+        >
+          {portrait}
+          <span className="min-w-0 flex-1 truncate text-sm">
+            <span className="text-muted-foreground">{label ? `${label} ` : ""}</span>
+            <span className="font-medium">{person.name}</span>
+            {medal ? (
+              <span className="ml-1.5 inline-flex items-center gap-1 align-middle text-xs text-muted-foreground">
+                <MedalArt tier={medal.id} className="inline h-4 w-3.5" />
+                {medal.label}
+              </span>
+            ) : null}
+          </span>
+          <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground", open && "rotate-180")} />
+        </button>
+        {open ? <div className="pb-3 pl-10">{details}</div> : null}
+      </div>
+    );
+  }
 
   return (
     <article className="rounded-xl border border-border bg-card p-3">
@@ -59,13 +144,7 @@ export function UserCard({
         </p>
       ) : null}
       <div className="flex items-center gap-3">
-        {avatar ? (
-          <WelcomeAvatar id={avatar} photo={yours ? welcome.photo : null} className="h-10 w-10 shrink-0" />
-        ) : (
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-            {initials(person.name)}
-          </span>
-        )}
+        {portrait}
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold text-foreground">
             {person.name}
@@ -76,29 +155,9 @@ export function UserCard({
               </span>
             ) : null}
           </span>
-          {motto ? (
-            <span className="block truncate text-xs text-muted-foreground">{motto}</span>
-          ) : null}
         </span>
       </div>
-      {person.lastContent ? (
-        <p className="mt-2 text-xs text-foreground/80">
-          <span className="font-medium text-muted-foreground">Last </span>
-          {person.lastContent}
-        </p>
-      ) : null}
-      {owners.length > 0 ? (
-        <p className="mt-1 text-xs text-foreground/80">
-          <span className="font-medium text-muted-foreground">Owner · </span>
-          {owners.map((role) => role.space).join(", ")}
-        </p>
-      ) : null}
-      {members.length > 0 ? (
-        <p className="mt-1 text-xs text-foreground/80">
-          <span className="font-medium text-muted-foreground">Member · </span>
-          {members.map((role) => role.space).join(", ")}
-        </p>
-      ) : null}
+      {details}
     </article>
   );
 }

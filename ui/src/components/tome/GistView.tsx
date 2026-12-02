@@ -730,6 +730,15 @@ export function GistView({
               ) : null}
             </div>
 
+            {!creating && gist
+              ? (() => {
+                  const credit = creditFor(gist.updated_by || gist.author, slug);
+                  return credit ? (
+                    <UserCard person={credit.person} label={credit.label} collapsible />
+                  ) : null;
+                })()
+              : null}
+
             <div
               className={cn(
                 "min-h-[28rem] flex-1 text-sm transition-shadow",
@@ -794,14 +803,6 @@ export function GistView({
           </div>
         )}
       </ScrollArea>
-      {!creating && gist ? (
-        <div className="px-8 pb-2">
-          {(() => {
-            const credit = creditFor(gist.updated_by || gist.author, slug);
-            return credit ? <UserCard person={credit.person} label={credit.label} /> : null;
-          })()}
-        </div>
-      ) : null}
       {!creating ? <ContentReactions target={`note:${slug}:${id ?? "draft"}`} /> : null}
       <TomeMediaInsertDialog
         open={mediaOpen}

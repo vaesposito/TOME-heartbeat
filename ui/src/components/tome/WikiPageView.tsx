@@ -1201,6 +1201,16 @@ export function WikiPageView({
         </div>
       </div>
 
+      {!isEditing ? (
+        (() => {
+          const updatedBy = frontmatter.updated_by;
+          const credit = creditFor(typeof updatedBy === "string" ? updatedBy : "", slug);
+          return credit ? (
+            <UserCard person={credit.person} label={credit.label} collapsible />
+          ) : null;
+        })()
+      ) : null}
+
       {locked && (
         <p className="flex items-center gap-2 border-b bg-amber-500/10 px-5 py-2 text-sm text-amber-600 dark:text-amber-400">
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1350,11 +1360,6 @@ export function WikiPageView({
             )}
           </div>
         </ScrollArea>
-        {(() => {
-          const updatedBy = frontmatter.updated_by;
-          const credit = creditFor(typeof updatedBy === "string" ? updatedBy : "", slug);
-          return credit ? <UserCard person={credit.person} label={credit.label} /> : null;
-        })()}
         <ContentReactions target={`page:${slug}:${path}`} />
       </div>
       {/* One `#` trigger, one picker over real spaces: a tag typed as free
