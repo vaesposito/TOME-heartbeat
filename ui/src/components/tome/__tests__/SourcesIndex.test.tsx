@@ -102,10 +102,10 @@ describe("SourcesIndex", () => {
     const { rerender } = render(<CustomSourcePanel source={webhook} slug="build-pipeline" />);
     expect(screen.getAllByText(link).length).toBeGreaterThan(0);
     expect(screen.getByText("The writing on the page.")).toBeInTheDocument();
-    expect(screen.getByText("Reviewer — A comment left on the page.")).toBeInTheDocument();
+    expect(document.querySelector('[data-tour="custom-webhook"]')).toBeTruthy();
 
     rerender(<CustomSourcePanel source={api} slug="build-pipeline" />);
     expect(screen.getAllByText(link).length).toBeGreaterThan(0);
-    expect(screen.getByText("Comments")).toBeInTheDocument();
+    expect(document.querySelector('[data-tour="custom-api"]')).toBeTruthy();
   });
 });

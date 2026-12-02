@@ -107,6 +107,26 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
       "Each person starts closed: a name, a role, and how much they wrote. Open a row to read the log.",
   },
   {
+    id: "webhook",
+    anchor: "custom-webhook",
+    route: (subject) =>
+      subject.slug ? `/projects/${subject.slug}/tome/sources/webhook` : null,
+    unavailable: NO_PROJECT,
+    title: "A webhook writes a page",
+    body:
+      "Post the review link to this space's address. TOME creates one page from the content, then the comments.",
+  },
+  {
+    id: "api",
+    anchor: "custom-api",
+    route: (subject) =>
+      subject.slug ? `/projects/${subject.slug}/tome/sources/api` : null,
+    unavailable: NO_PROJECT,
+    title: "An API reads the same page",
+    body:
+      "Name the endpoint. What comes back is the link, the content, and the comments, written up as the same page.",
+  },
+  {
     id: "push-app",
     anchor: "hub-push-app",
     opens: ["hub-mcp"],

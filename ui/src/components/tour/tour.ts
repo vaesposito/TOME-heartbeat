@@ -70,7 +70,9 @@ export type TourAnchor =
   | "page-impressions"
   | "page-impressions-toggle"
   | "page-reactions"
-  | "hub-push-app";
+  | "hub-push-app"
+  | "custom-webhook"
+  | "custom-api";
 
 /**
  * What a tour had to look up before it could run.

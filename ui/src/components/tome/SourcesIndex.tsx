@@ -38,9 +38,9 @@ const EXAMPLE_EVENT = `{
 }`;
 
 /** One link in, one page out: the writing, then the comments under it. */
-function SourceExample() {
+function SourceExample({ tour }: { tour: "custom-webhook" | "custom-api" }) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" data-tour={tour}>
       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
         Example
       </p>
@@ -126,7 +126,7 @@ export function CustomSourcePanel({
               {address}
             </p>
           </div>
-          <SourceExample />
+          <SourceExample tour="custom-webhook" />
         </div>
       ) : (
         <div className="space-y-3">
@@ -150,7 +150,7 @@ export function CustomSourcePanel({
               className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
             />
           </div>
-          <SourceExample />
+          <SourceExample tour="custom-api" />
         </div>
       )}
     </PanelShell>
