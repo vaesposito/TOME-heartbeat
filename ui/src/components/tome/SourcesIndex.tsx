@@ -26,6 +26,45 @@ export function SourceMark({ source, className }: { source: TomeSource; classNam
   return <ProviderLogo provider={source.provider} className={className} />;
 }
 
+const EXAMPLE_LINK = "https://reviewa.outshiftdesign.com/p/racujp26/#overview";
+
+const EXAMPLE_EVENT = `{
+  "link": "${EXAMPLE_LINK}",
+  "title": "Overview",
+  "content": "The writing on the page.",
+  "comments": [
+    { "author": "Reviewer", "text": "A comment left on the page." }
+  ]
+}`;
+
+/** One link in, one page out: the writing, then the comments under it. */
+function SourceExample() {
+  return (
+    <div className="space-y-2">
+      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        Example
+      </p>
+      <p className="text-sm leading-6 text-foreground">
+        Add{" "}
+        <span className="break-all font-mono text-xs">{EXAMPLE_LINK}</span>
+        . TOME creates one page from the content, then the comments.
+      </p>
+      <pre className="overflow-x-auto rounded-md border bg-muted/40 px-3 py-2 font-mono text-[11px] leading-5">
+        {EXAMPLE_EVENT}
+      </pre>
+      <div className="rounded-md border px-3 py-3 text-sm">
+        <p className="font-medium">Overview</p>
+        <p className="mt-1 break-all text-xs text-muted-foreground">{EXAMPLE_LINK}</p>
+        <p className="mt-3">The writing on the page.</p>
+        <p className="mt-4 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          Comments
+        </p>
+        <p className="mt-1">Reviewer — A comment left on the page.</p>
+      </div>
+    </div>
+  );
+}
+
 function SourceRow({
   source,
   trailing,
@@ -87,6 +126,7 @@ export function CustomSourcePanel({
               {address}
             </p>
           </div>
+          <SourceExample />
         </div>
       ) : (
         <div className="space-y-3">
@@ -110,6 +150,7 @@ export function CustomSourcePanel({
               className="mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm"
             />
           </div>
+          <SourceExample />
         </div>
       )}
     </PanelShell>

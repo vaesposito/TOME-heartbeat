@@ -2,8 +2,8 @@
 
 import { fireEvent, render, screen } from "@testing-library/react";
 
-import { SourcesIndex } from "@/components/tome/SourcesIndex";
-import { groupBySource } from "@/lib/tome/sources";
+import { CustomSourcePanel, SourcesIndex } from "@/components/tome/SourcesIndex";
+import { groupBySource, sourceById } from "@/lib/tome/sources";
 import type { PageTreeNode } from "@/types/tome";
 
 function node(path: string, children: PageTreeNode[] = []): PageTreeNode {
@@ -91,5 +91,21 @@ describe("SourcesIndex", () => {
     fireEvent.click(screen.getByRole("button", { name: /^API/ }));
 
     expect(opened).toEqual(["webhook", "api"]);
+  });
+
+  it("shows a link becoming a page of content and comments", () => {
+    const link = "https://reviewa.outshiftdesign.com/p/racujp26/#overview";
+    const webhook = sourceById("webhook");
+    const api = sourceById("api");
+    if (!webhook || !api) throw new Error("custom sources missing");
+
+    const { rerender } = render(<CustomSourcePanel source={webhook} slug="build-pipeline" />);
+    expect(screen.getAllByText(link).length).toBeGreaterThan(0);
+    expect(screen.getByText("The writing on the page.")).toBeInTheDocument();
+    expect(screen.getByText("Reviewer — A comment left on the page.")).toBeInTheDocument();
+
+    rerender(<CustomSourcePanel source={api} slug="build-pipeline" />);
+    expect(screen.getAllByText(link).length).toBeGreaterThan(0);
+    expect(screen.getByText("Comments")).toBeInTheDocument();
   });
 });
