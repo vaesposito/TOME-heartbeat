@@ -98,6 +98,15 @@ export const SECTIONS_TOUR: readonly TourStep[] = [
       "A prompt, an agent memory, a scrap of context. Kept because they are useful, and kept apart so they do not become a page someone has to maintain.",
   },
   {
+    id: "worklogs",
+    anchor: "section-worklogs",
+    route: onHost("/worklogs"),
+    unavailable: NO_PROJECT,
+    title: "Worklogs are one log per person",
+    body:
+      "What each person on the team has been doing, kept under their own name. Someone who has written nothing yet still has a place here.",
+  },
+  {
     id: "related",
     anchor: "space-related",
     route: onHost("/related"),

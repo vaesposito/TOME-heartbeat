@@ -27,6 +27,7 @@ describe("the in-project walkthrough", () => {
       "meetings",
       "sources",
       "notes",
+      "worklogs",
       "related",
       "settings",
       "bhag",
@@ -45,6 +46,9 @@ describe("the in-project walkthrough", () => {
       "/projects/build-pipeline/tome/sources",
     );
     expect(step("notes").route?.(PLACED)).toBe("/projects/build-pipeline/tome/gists");
+    expect(step("worklogs").route?.(PLACED)).toBe(
+      "/projects/build-pipeline/tome/worklogs",
+    );
     expect(step("related").route?.(PLACED)).toBe(
       "/projects/build-pipeline/tome/related",
     );

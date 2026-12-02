@@ -649,6 +649,86 @@ export const FOLDERS: Record<
   ],
 };
 
+export const WORKLOGS = [
+  {
+    name: "Avery Quinn",
+    email: "avery.quinn@example.com",
+    role: "owner",
+    entries: [
+      {
+        id: "avery-1",
+        at: ago(0.4),
+        title: "Wrote up the gateway decision",
+        detail: "Rate limiting and the audit trail are both settled on the decisions page.",
+      },
+      {
+        id: "avery-2",
+        at: ago(2),
+        title: "Ran the Tuesday ingest",
+        detail: "Four pages rewritten from the last fortnight of pull requests.",
+      },
+    ],
+  },
+  {
+    name: "Sam Okafor",
+    email: "sam.okafor@example.com",
+    role: "member",
+    entries: [
+      {
+        id: "sam-1",
+        at: ago(1),
+        title: "Attached the onboarding repository",
+        detail: "The space can read it on the next run. Nothing has been fetched yet.",
+      },
+    ],
+  },
+  {
+    name: "Priya Raman",
+    email: "priya.raman@example.com",
+    role: "member",
+    entries: [
+      {
+        id: "priya-1",
+        at: ago(1.5),
+        title: "Moved the observability milestone",
+        detail: "The roadmap page now marks the baseline as done.",
+      },
+      {
+        id: "priya-2",
+        at: ago(4),
+        title: "Drafted the release note",
+        detail: "Written so someone outside the team can tell what changed.",
+      },
+    ],
+  },
+  {
+    name: "Jordan Bell",
+    email: "jordan.bell@example.com",
+    role: "member",
+    entries: [
+      {
+        id: "jordan-1",
+        at: ago(3),
+        title: "Noted the quiet onboarding project",
+        detail: "Nine days without a change, and nobody has said why.",
+      },
+    ],
+  },
+  {
+    name: "Rowan Imani",
+    email: "rowan.imani@example.com",
+    role: "member",
+    entries: [
+      {
+        id: "rowan-1",
+        at: ago(5),
+        title: "Checked the retention question",
+        detail: "Still open. Two options are written up, and no owner is named.",
+      },
+    ],
+  },
+];
+
 export const TEAM: Record<string, unknown> = {
   team: { slug: "platform", name: "Platform" },
   members: [

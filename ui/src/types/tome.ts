@@ -602,6 +602,7 @@ export const TOME_USAGE_VIEW_KINDS = [
   "issues",
   "feed",
   "gists",
+  "worklogs",
   "gist",
   "newGist",
   "folder",

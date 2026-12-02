@@ -25,6 +25,7 @@ const VIEWS: string[][] = [
   ["glossary"],
   ["meetings"],
   ["gists"],
+  ["worklogs"],
   ["issues"],
   ["feed"],
   ["insights"],

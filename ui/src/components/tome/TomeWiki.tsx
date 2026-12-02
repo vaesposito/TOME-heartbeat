@@ -15,6 +15,7 @@ import {
   BookA,
   BookOpen,
   CalendarDays,
+  ClipboardList,
   ChevronRight,
   Plug,
   Eye,
@@ -76,6 +77,7 @@ import { AskTomePlaceholder } from "@/components/tome/AskTomePlaceholder";
 import { TomeAssistantBubble } from "@/components/tome/TomeAssistantBubble";
 import { FeedPanel } from "@/components/tome/FeedPanel";
 import { GistsPanel } from "@/components/tome/GistsPanel";
+import { WorklogsPanel } from "@/components/tome/WorklogsPanel";
 import { GistView } from "@/components/tome/GistView";
 import { GlossaryView } from "@/components/tome/GlossaryView";
 import { PanelShell } from "@/components/tome/PanelHeader";
@@ -224,6 +226,7 @@ type MainView =
   | { kind: "issues"; label?: string }
   | { kind: "feed" }
   | { kind: "gists" }
+  | { kind: "worklogs" }
   | { kind: "newGist" }
   | { kind: "gist"; id: string }
   | { kind: "settings" }
@@ -278,6 +281,8 @@ function viewToPath(slug: string, view: MainView): string {
       return `${base}/feed`;
     case "gists":
       return `${base}/gists`;
+    case "worklogs":
+      return `${base}/worklogs`;
     case "newGist":
       return `${base}/gists/new`;
     case "gist":
@@ -337,6 +342,8 @@ function pathToView(segments: string[]): MainView {
         : rest[0]
           ? { kind: "gist", id: rest[0] }
           : { kind: "gists" };
+    case "worklogs":
+      return { kind: "worklogs" };
     case "settings":
       return { kind: "settings" };
     case "templates":
@@ -1704,6 +1711,8 @@ export function TomeWiki({ slug }: { slug: string }) {
         return [{ label: "Activity" }];
       case "gists":
         return [{ label: "Notes" }];
+      case "worklogs":
+        return [{ label: "Worklogs" }];
       case "newGist":
         return [
           { label: "Notes", onClick: () => navigate({ kind: "gists" }) },
@@ -1951,6 +1960,7 @@ export function TomeWiki({ slug }: { slug: string }) {
     issues: view.kind === "issues" && !view.label,
     feed: view.kind === "feed",
     gists: view.kind === "gists" || view.kind === "newGist" || view.kind === "gist",
+    worklogs: view.kind === "worklogs",
     wiki: view.kind === "wiki",
     glossary: view.kind === "glossary",
     related: view.kind === "related",
@@ -2785,6 +2795,16 @@ export function TomeWiki({ slug }: { slug: string }) {
                       tipDescription="Quick, non-committal chunks of context — a prompt, an agent memory, a snippet — saved without becoming part of the curated wiki."
                       reserveCaret
                     />
+                    <NavItem
+                      icon={<ClipboardList className="h-4 w-4" />}
+                      label="Worklogs"
+                      anchor="section-worklogs"
+                      active={navActive.worklogs}
+                      onClick={() => navigate({ kind: "worklogs" })}
+                      tipTitle="Worklogs"
+                      tipDescription="What each person on this team has been doing, one log per member."
+                      reserveCaret
+                    />
 
                     {/* Pages written elsewhere that tag this space. The only
                         connection there is, now that the two trees are
@@ -2876,6 +2896,15 @@ export function TomeWiki({ slug }: { slug: string }) {
                     onClick={() => navigate({ kind: "gists" })}
                     tipTitle="Notes"
                     tipDescription="Quick, non-committal chunks of context (a prompt, an agent memory, a snippet) saved without becoming part of the curated wiki. Share one into the activity feed when a teammate should see it."
+                  />
+                  <NavItem
+                    icon={<ClipboardList className="h-4 w-4" />}
+                    label="Worklogs"
+                    anchor="section-worklogs"
+                    active={navActive.worklogs}
+                    onClick={() => navigate({ kind: "worklogs" })}
+                    tipTitle="Worklogs"
+                    tipDescription="What each person on this team has been doing, one log per member."
                   />
                   <NavItem
                     icon={<Activity className="h-4 w-4" />}
@@ -3206,6 +3235,10 @@ export function TomeWiki({ slug }: { slug: string }) {
                   onOpenIngestRun={(runId) => navigate({ kind: "ingestRun", runId })}
                   onOpenGist={(id) => navigate({ kind: "gist", id })}
                 />
+              </div>
+            ) : view.kind === "worklogs" ? (
+              <div className="min-h-0 min-w-0 flex-1">
+                <WorklogsPanel slug={slug} />
               </div>
             ) : view.kind === "gists" ? (
               <div className="min-h-0 min-w-0 flex-1">

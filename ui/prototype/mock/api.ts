@@ -37,6 +37,7 @@ import {
   SPACES,
   spaceBySlug,
   TEAM,
+  WORKLOGS,
   USER,
 } from "./data";
 import { PROTOTYPE_PREFERENCES } from "./browser-state";
@@ -582,6 +583,7 @@ const ROUTES: [
 
   // What a space's own views read.
   [/^\/api\/tome\/projects\/([^/]+)\/team$/, () => TEAM],
+  [/^\/api\/tome\/projects\/([^/]+)\/worklogs$/, () => ({ members: WORKLOGS })],
   [
     /^\/api\/tome\/projects\/([^/]+)\/critical-items$/,
     (match) => {

@@ -56,6 +56,7 @@ export type TourAnchor =
   | "section-meetings"
   | "section-sources"
   | "section-notes"
+  | "section-worklogs"
   | "section-settings";
 
 /**
