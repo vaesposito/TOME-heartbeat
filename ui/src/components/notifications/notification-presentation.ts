@@ -135,12 +135,12 @@ function resolvedAction(notification: TypedRow): NotificationAction {
   return action;
 }
 
-export type NotificationKind = "tagged" | "important" | "followed";
+export type NotificationKind = "tagged" | "important" | "play" | "followed";
 
 /** The facts a notification row is allowed to show. */
 export interface NotificationReading {
   kind: NotificationKind;
-  /** "Tagged", "Important", or "Followed". */
+  /** "Tagged", "Important", "Play", or "Followed". */
   kindLabel: string;
   space: string;
   /** Who tagged this reader. Only a tagged row has one. */
@@ -205,22 +205,24 @@ function whatHappened(notification: ReadableNotification): string {
 }
 
 /**
- * The three ways a notification is read, and nothing else.
- *
  * Tagged names who did it and may open with their message. Important and
- * followed name the space, when, where, the page, and what happened.
+ * followed name the space, when, where, the page, and what happened. Play is
+ * a streak or an impressions count: the same reading as a followed row, and
+ * a different face.
  */
 export function notificationReading(notification: ReadableNotification): NotificationReading {
   const tagged = notification.mentioned === true || notification.reason === "mentioned";
   const important =
     !tagged && (notification.needs_attention === true || notification.severity === "error");
-  const kind: NotificationKind = tagged ? "tagged" : important ? "important" : "followed";
+  const play = !tagged && !important && noteCue(notification.message?.trim() ?? "") !== null;
+  const kind: NotificationKind = tagged ? "tagged" : important ? "important" : play ? "play" : "followed";
   const page = notification.title.trim();
   const where = notification.reference?.trim() ?? "";
   const note = messageStart(notification.message, page);
   return {
     kind,
-    kindLabel: kind === "tagged" ? "Tagged" : kind === "important" ? "Important" : "Followed",
+    kindLabel:
+      kind === "tagged" ? "Tagged" : kind === "important" ? "Important" : kind === "play" ? "Play" : "Followed",
     space: notification.entity_title?.trim() ?? "",
     who: kind === "tagged" ? notification.actor_name?.trim() ?? "" : "",
     when: notificationTimestamp(notification.created_at),

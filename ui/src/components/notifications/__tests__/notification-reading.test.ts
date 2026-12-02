@@ -68,4 +68,25 @@ describe("how a notification reads", () => {
     expect(failed.happened).toBe("Error");
     expect(failed.page).toBe("Chat Runtime is unavailable");
   });
+
+  it("reads a streak and an impressions count as play", () => {
+    const streak = notificationReading({
+      title: "Your streak",
+      message:
+        "Congratulations, you used TOME 3 times this week, you're on a streak! See how to get your status to Gold",
+      created_at: WHEN,
+      entity_title: "Build pipeline",
+      category: "status_update",
+    });
+    expect(streak.kind).toBe("play");
+
+    const impressions = notificationReading({
+      title: "Overview",
+      message: "Your update got 5 impressions. Learn more",
+      created_at: WHEN,
+      entity_title: "Build pipeline",
+      category: "status_update",
+    });
+    expect(impressions.kind).toBe("play");
+  });
 });

@@ -5,10 +5,12 @@ import { useCallback, useEffect, useState } from "react";
 
 import { NotificationActions } from "@/components/notifications/NotificationActions";
 import { NotificationActor } from "@/components/notifications/NotificationActor";
-import { NotificationFacts } from "@/components/notifications/NotificationFacts";
+import { NotificationFacts, notificationChrome } from "@/components/notifications/NotificationFacts";
+import { notificationReading } from "@/components/notifications/notification-presentation";
 import { NotificationReactions } from "@/components/notifications/NotificationReactions";
 import { UnreadDot } from "@/components/notifications/UnreadDot";
 import type { InAppNotificationView } from "@/types/in-app-notification";
+import { cn } from "@/lib/utils";
 
 /**
  * Every notification, with the two things the bell does not do.
@@ -65,7 +67,13 @@ export function NotificationInbox() {
       ) : (
         <ul className="mt-6 divide-y divide-border rounded-xl border border-border">
           {rows.map((notification) => (
-            <li key={notification.id} className="px-4 py-3">
+            <li
+              key={notification.id}
+              className={cn(
+                "px-4 py-3",
+                notificationChrome(notificationReading(notification).kind)?.row,
+              )}
+            >
               <button
                 type="button"
                 className="flex w-full items-start gap-2 text-left"

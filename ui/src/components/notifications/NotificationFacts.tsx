@@ -2,8 +2,40 @@ import { cn } from "@/lib/utils";
 import {
   noteCue,
   notificationReading,
+  type NotificationKind,
   type NotificationReading,
 } from "@/components/notifications/notification-presentation";
+
+/**
+ * The three kinds worth a different face. A followed update keeps the row it
+ * already had.
+ */
+export function notificationChrome(
+  kind: NotificationKind,
+): { row: string; name: string; nameClass: string } | null {
+  if (kind === "important") {
+    return {
+      row: "border-l-2 border-l-destructive bg-destructive/[0.06]",
+      name: "Important",
+      nameClass: "text-destructive",
+    };
+  }
+  if (kind === "tagged") {
+    return {
+      row: "border-l-2 border-l-primary bg-primary/[0.06]",
+      name: "Tagged",
+      nameClass: "text-primary",
+    };
+  }
+  if (kind === "play") {
+    return {
+      row: "border-l-2 border-l-[#E6B84E] bg-[#F6D7A2]/15",
+      name: "Play",
+      nameClass: "text-[#8A6416] dark:text-[#F6D7A2]",
+    };
+  }
+  return null;
+}
 
 /**
  * A notification, in one shape for every kind.
@@ -52,9 +84,15 @@ export function NotificationFacts({
   pageClassName?: string;
 }) {
   const reading: NotificationReading = notificationReading(notification);
+  const chrome = notificationChrome(reading.kind);
 
   return (
     <span className="min-w-0 flex-1">
+      {chrome ? (
+        <span className={cn("mb-0.5 block text-[10px] font-semibold uppercase tracking-wide", chrome.nameClass)}>
+          {chrome.name}
+        </span>
+      ) : null}
       <span className="flex items-baseline gap-2">
         <span
           className={cn(

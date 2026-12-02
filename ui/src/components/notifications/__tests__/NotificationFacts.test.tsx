@@ -79,5 +79,50 @@ describe("a notification row", () => {
 
     expect(screen.getByText(/you're on a streak!/)).toBeInTheDocument();
     expect(screen.getByText("See how to get your status to Gold")).toBeInTheDocument();
+    expect(screen.getByText("Play")).toBeInTheDocument();
+  });
+
+  it("marks a tag and an important row, and leaves a followed row unmarked", () => {
+    const { rerender } = render(
+      <NotificationFacts
+        notification={{
+          title: "What goes into a cache key",
+          message: "Can you take it?",
+          created_at: WHEN,
+          actor_name: "Jordan Bell",
+          entity_title: "Build pipeline",
+          mentioned: true,
+          category: "decision",
+        }}
+      />,
+    );
+    expect(screen.getByText("Tagged")).toBeInTheDocument();
+
+    rerender(
+      <NotificationFacts
+        notification={{
+          title: "Chat Runtime is unavailable",
+          created_at: WHEN,
+          severity: "error",
+          category: "platform_health",
+        }}
+      />,
+    );
+    expect(screen.getByText("Important")).toBeInTheDocument();
+
+    rerender(
+      <NotificationFacts
+        notification={{
+          title: "Overview was rewritten",
+          created_at: WHEN,
+          entity_title: "Build pipeline",
+          action: "updated",
+          category: "status_update",
+        }}
+      />,
+    );
+    expect(screen.queryByText("Play")).not.toBeInTheDocument();
+    expect(screen.queryByText("Important")).not.toBeInTheDocument();
+    expect(screen.queryByText("Tagged")).not.toBeInTheDocument();
   });
 });

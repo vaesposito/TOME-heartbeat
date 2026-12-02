@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import React from "react";
 
 import { NotificationActor } from "@/components/notifications/NotificationActor";
-import { NotificationFacts } from "@/components/notifications/NotificationFacts";
+import { NotificationFacts, notificationChrome } from "@/components/notifications/NotificationFacts";
+import { notificationReading } from "@/components/notifications/notification-presentation";
 import { NotificationActions } from "@/components/notifications/NotificationActions";
 import { NotificationReactions } from "@/components/notifications/NotificationReactions";
 import { UnreadDot } from "@/components/notifications/UnreadDot";
@@ -139,8 +140,10 @@ function NotificationItem({
   notification: InAppNotificationView;
   onOpen: (notification: InAppNotificationView) => void;
 }) {
+  const chrome = notificationChrome(notificationReading(notification).kind);
+
   return (
-    <li className="border-b last:border-b-0">
+    <li className={cn("border-b last:border-b-0", chrome?.row)}>
       <button
         type="button"
         onClick={() => onOpen(notification)}

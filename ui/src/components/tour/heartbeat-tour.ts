@@ -60,14 +60,6 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
       "The portrait, the role, and the motto stay on this page until Save. The button waits until one of them has changed.",
   },
   {
-    id: "bell",
-    anchor: "notifications-bell",
-    opens: ["notifications-bell"],
-    title: "A notification is a sentence",
-    body:
-      "The page, then who tagged you or what happened, and the space it happened in. Their portrait sits on the row. Rest on it for their name. Open one to go there.",
-  },
-  {
     id: "reactions",
     anchor: "notification-reactions",
     opens: ["notifications-bell"],
