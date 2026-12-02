@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, Lightbulb, Rocket, ThumbsUp } from "lucide-react";
+import { Heart, Rocket, ThumbsUp } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils";
 /**
  * A short response on a page or a note.
  *
- * Four marks, each explained when you rest on it. Kept in this browser.
+ * The same three marks as a notification, each explained when you rest on
+ * it. Kept in this browser.
  */
 
 const REACTIONS = [
@@ -18,12 +19,6 @@ const REACTIONS = [
     label: "Like",
     explain: "Useful. You agree with this.",
     icon: ThumbsUp,
-  },
-  {
-    id: "insightful",
-    label: "Insightful",
-    explain: "This showed you something new.",
-    icon: Lightbulb,
   },
   {
     id: "heart",

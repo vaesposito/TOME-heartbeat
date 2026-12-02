@@ -92,7 +92,7 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
     unavailable: NO_PAGE,
     title: "The page takes a reaction too",
     body:
-      "Like, insightful, heart, or rocket. Rest on one and it says what it means. They stay in this browser, under the writing.",
+      "Like, heart, or rocket, the same three as on a notification. Rest on one and it says what it means. They stay in this browser, under the writing.",
   },
   {
     id: "impressions",
