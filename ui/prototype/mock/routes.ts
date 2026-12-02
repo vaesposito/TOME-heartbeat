@@ -22,6 +22,10 @@ const VIEWS: string[][] = [
   ["wiki"],
   ["related"],
   ["sources"],
+  // A custom webhook and a custom API are views of their own. Left out, the
+  // address falls through to the prototype's not-found page.
+  ["sources", "webhook"],
+  ["sources", "api"],
   ["glossary"],
   ["meetings"],
   ["gists"],
