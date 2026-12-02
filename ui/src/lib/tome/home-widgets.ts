@@ -29,7 +29,6 @@ export type TomeHomeWidgetId =
   | "changes"
   | "related"
   | "glance"
-  | "medal"
   | "milestones"
   | "team"
   | "sources"
@@ -81,9 +80,6 @@ export const TOME_HOME_WIDGETS: readonly TomeHomeWidget[] = [
   // reader who already knows. A full row, so a description written as prose
   // is read as prose rather than down a column.
   { id: "about", label: "Description", width: 2 },
-  // The reader's own tier, a full row so the next step can be read as a
-  // sentence rather than squeezed beside the recap.
-  { id: "medal", label: "Medal", width: 2 },
   // The recap beside the one notification that can be waiting on the reader.
   // Equal halves: the glance is the long read, and a second notification
   // card on the same row makes the page a feed again.
