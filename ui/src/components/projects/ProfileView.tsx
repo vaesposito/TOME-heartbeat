@@ -14,6 +14,7 @@ import {
 } from "@/components/projects/welcome";
 import { portraitFromFile } from "@/components/projects/welcome-photo";
 import { MEDALS, STREAK_VISITS, YOUR_MEDAL, medalById } from "@/components/tome/medals";
+import { MedalArt, StreakArt } from "@/components/tome/marks";
 import { cn } from "@/lib/utils";
 
 /**
@@ -58,9 +59,9 @@ export function ProfileView() {
       <h1 className="text-xl font-semibold">{READER}</h1>
       <div className="mt-6 flex items-center gap-4">
         {profile?.avatar ? (
-          <WelcomeAvatar id={profile.avatar} photo={profile.photo} className="h-16 w-16 shrink-0" />
+          <WelcomeAvatar id={profile.avatar} photo={profile.photo} className="h-20 w-20 shrink-0" />
         ) : (
-          <span className="h-16 w-16 shrink-0 rounded-full bg-muted" />
+          <span className="h-20 w-20 shrink-0 rounded-2xl bg-muted" />
         )}
         <div className="min-w-0">
           <p className="text-sm font-medium">{name || "You"}</p>
@@ -70,27 +71,32 @@ export function ProfileView() {
         </div>
       </div>
 
-      <section className="mt-8 rounded-xl border border-border p-4">
-        <h2 className="text-sm font-semibold">
-          <span aria-hidden>{current.mark}</span> {current.label} medal
-        </h2>
-        <p className="mt-2 text-sm">
-          You used TOME {STREAK_VISITS} times this week. You&apos;re on a streak.
-        </p>
-        <p className="mt-2 text-sm">
-          <span className="font-medium">To reach {gold.label} </span>
-          <span className="text-muted-foreground">{gold.behavior}.</span>
-        </p>
-        <ul className="mt-3 space-y-1">
+      <StreakArt className="mt-8 h-28 w-full" />
+      <p className="mt-3 text-sm">
+        You used TOME {STREAK_VISITS} times this week. You&apos;re on a streak.
+      </p>
+
+      <section className="mt-8">
+        <div className="flex items-center gap-4">
+          <MedalArt tier={current.id} className="h-28 w-24 shrink-0" />
+          <div>
+            <h2 className="text-sm font-semibold">{current.label} medal</h2>
+            <p className="mt-2 text-sm">
+              <span className="font-medium">To reach {gold.label} </span>
+              <span className="text-muted-foreground">{gold.behavior}.</span>
+            </p>
+          </div>
+        </div>
+        <ul className="mt-4 space-y-2">
           {MEDALS.map((medal) => {
             const here = medal.id === current.id;
             return (
-              <li
-                key={medal.id}
-                className={here ? "text-sm font-medium" : "text-xs text-muted-foreground"}
-              >
-                <span aria-hidden>{medal.mark}</span> {medal.label}
-                {here ? " · you are here" : ` · ${medal.persona}`}
+              <li key={medal.id} className="flex items-center gap-3">
+                <MedalArt tier={medal.id} className="h-10 w-8 shrink-0" />
+                <span className={here ? "text-sm font-medium" : "text-xs text-muted-foreground"}>
+                  {medal.label}
+                  {here ? " · you are here" : ` · ${medal.persona}`}
+                </span>
               </li>
             );
           })}

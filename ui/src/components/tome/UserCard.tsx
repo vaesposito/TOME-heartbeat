@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
 import { readWelcome, WELCOME_EVENT, type WelcomeProfile } from "@/components/projects/welcome";
 import { medalById } from "@/components/tome/medals";
+import { MedalArt } from "@/components/tome/marks";
 import { personByHandle, type Person } from "@/components/tome/people";
 
 /**
@@ -69,8 +70,9 @@ export function UserCard({
           <span className="block truncate text-sm font-semibold text-foreground">
             {person.name}
             {medal ? (
-              <span className="ml-1.5 text-xs font-medium text-muted-foreground">
-                <span aria-hidden>{medal.mark}</span> {medal.label}
+              <span className="ml-1.5 inline-flex items-center gap-1 align-middle text-xs font-medium text-muted-foreground">
+                <MedalArt tier={medal.id} className="h-5 w-4" />
+                {medal.label}
               </span>
             ) : null}
           </span>
