@@ -1,5 +1,6 @@
 "use client";
 
+import { Megaphone, MessageSquare } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import type { InAppNotificationView } from "@/types/in-app-notification";
@@ -118,14 +119,13 @@ export function NotificationActions({
             aria-label="Amplify to My Pod. Share this with your pod, or with the people you pick."
             onClick={() => void openAmplify()}
             className={cn(
-              "inline-flex h-7 items-center gap-1 rounded-full border border-border px-2 text-[11px]",
+              "inline-flex h-7 w-7 items-center justify-center rounded-full border border-border",
               panel === "amplify" || shared
                 ? "border-primary/40 bg-primary/10 text-primary"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <span aria-hidden>🔄</span>
-            Amplify to My Pod
+            <Megaphone className="h-3.5 w-3.5" aria-hidden />
           </button>
         </TooltipTrigger>
         <TooltipContent side="bottom">Amplify to My Pod. Share it with the people you pick.</TooltipContent>
@@ -141,17 +141,18 @@ export function NotificationActions({
               setKudos(true);
             }}
             className={cn(
-              "inline-flex h-7 items-center gap-1 rounded-full border border-border px-2 text-[11px]",
+              "inline-flex h-7 w-7 items-center justify-center rounded-full border border-border text-sm",
               kudos
-                ? "border-primary/40 bg-primary/10 text-primary"
-                : "text-muted-foreground hover:text-foreground",
+                ? "border-primary/40 bg-primary/10"
+                : "hover:bg-muted",
             )}
           >
             <span aria-hidden>🙌</span>
-            {kudos ? "Kudos sent" : "Kudos"}
           </button>
         </TooltipTrigger>
-        <TooltipContent side="bottom">Kudos. This was well done.</TooltipContent>
+        <TooltipContent side="bottom">
+          {kudos ? "Kudos sent. This was well done." : "Kudos. This was well done."}
+        </TooltipContent>
       </Tooltip>
       <Tooltip>
         <TooltipTrigger asChild>
@@ -160,16 +161,16 @@ export function NotificationActions({
             aria-label="Ask owner in Webex. Open a chat with the owner."
             onClick={() => setPanel((current) => (current === "webex" ? null : "webex"))}
             className={cn(
-              "inline-flex h-7 items-center gap-1 rounded-full border border-border px-2 text-[11px]",
+              "inline-flex h-7 w-7 items-center justify-center rounded-full border border-border",
               panel === "webex"
                 ? "border-primary/40 bg-primary/10 text-primary"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            Ask owner in Webex
+            <MessageSquare className="h-3.5 w-3.5" aria-hidden />
           </button>
         </TooltipTrigger>
-        <TooltipContent side="bottom">Ask the owner in Webex.</TooltipContent>
+        <TooltipContent side="bottom">Ask owner in Webex. Open a chat with the owner.</TooltipContent>
       </Tooltip>
       {shared ? <p className="basis-full text-xs text-foreground/80">{shared}</p> : null}
       {panel === "amplify" ? (
