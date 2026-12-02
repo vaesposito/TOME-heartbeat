@@ -8,28 +8,29 @@ import {
 
 /**
  * The three kinds worth a different face. A followed update keeps the row it
- * already had.
+ * already had. The difference is an edge and a word. The row keeps the
+ * surface it sits on.
  */
 export function notificationChrome(
   kind: NotificationKind,
 ): { row: string; name: string; nameClass: string } | null {
   if (kind === "important") {
     return {
-      row: "border-l-2 border-l-destructive bg-destructive/[0.06]",
+      row: "border-l-2 border-l-destructive",
       name: "Important",
       nameClass: "text-destructive",
     };
   }
   if (kind === "tagged") {
     return {
-      row: "border-l-2 border-l-primary bg-primary/[0.06]",
+      row: "border-l-2 border-l-primary",
       name: "Tagged",
       nameClass: "text-primary",
     };
   }
   if (kind === "play") {
     return {
-      row: "border-l-2 border-l-[#E6B84E] bg-[#F6D7A2]/15",
+      row: "border-l-2 border-l-[#E6B84E]",
       name: "Play",
       nameClass: "text-[#8A6416] dark:text-[#F6D7A2]",
     };

@@ -2,7 +2,7 @@
 
 import { render, screen } from "@testing-library/react";
 
-import { NotificationFacts } from "../NotificationFacts";
+import { NotificationFacts, notificationChrome } from "../NotificationFacts";
 
 const WHEN = "2026-03-02T09:00:00.000Z";
 
@@ -124,5 +124,12 @@ describe("a notification row", () => {
     expect(screen.queryByText("Play")).not.toBeInTheDocument();
     expect(screen.queryByText("Important")).not.toBeInTheDocument();
     expect(screen.queryByText("Tagged")).not.toBeInTheDocument();
+  });
+
+  it("marks a kind with an edge and leaves the row background alone", () => {
+    expect(notificationChrome("important")?.row).toBe("border-l-2 border-l-destructive");
+    expect(notificationChrome("tagged")?.row).toBe("border-l-2 border-l-primary");
+    expect(notificationChrome("play")?.row).toBe("border-l-2 border-l-[#E6B84E]");
+    expect(notificationChrome("followed")).toBeNull();
   });
 });
