@@ -23,6 +23,7 @@ Popover,
 PopoverContent,
 PopoverTrigger,
 } from "@/components/ui/popover";
+import { ProfileChip } from "@/components/projects/ProfileChip";
 import { UserMenu } from "@/components/user-menu";
 import { useAdminRole } from "@/hooks/use-admin-role";
 import { useKeycloakHealthSummary } from "@/hooks/use-keycloak-health-summary";
@@ -506,6 +507,7 @@ export function AppHeader() {
           )}
           <NotificationBell enabled={Boolean(session) || noAuthConfigured} />
           <UserMenu />
+          <ProfileChip />
         </div>
       </div>
     </header>

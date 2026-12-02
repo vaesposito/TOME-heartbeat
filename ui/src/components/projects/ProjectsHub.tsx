@@ -26,6 +26,7 @@ import { WelcomeModal } from "@/components/projects/WelcomeModal";
 import {
   readWelcome,
   saveWelcome,
+  WELCOME_EVENT,
   type WelcomeProfile,
 } from "@/components/projects/welcome";
 import { HUB_CTA_CLASS } from "@/components/projects/hub-cta";
@@ -542,6 +543,15 @@ export function ProjectsHub() {
     setWelcomeOpen(true);
   }, []);
 
+  useEffect(() => {
+    const sync = () => {
+      const saved = readWelcome();
+      if (saved) setWelcome(saved);
+    };
+    window.addEventListener(WELCOME_EVENT, sync);
+    return () => window.removeEventListener(WELCOME_EVENT, sync);
+  }, []);
+
   const keepWelcome = useCallback((profile: WelcomeProfile) => {
     saveWelcome(profile);
     setWelcome(profile);
@@ -885,7 +895,7 @@ export function ProjectsHub() {
             <div className="min-w-0 space-y-2">
               <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight md:text-3xl">
                 {welcome?.avatar ? (
-                  <WelcomeAvatar id={welcome.avatar} className="h-9 w-9 shrink-0" />
+                  <WelcomeAvatar id={welcome.avatar} photo={welcome.photo} className="h-9 w-9 shrink-0" />
                 ) : (
                   <FolderKanban className="h-7 w-7 shrink-0 text-primary md:h-8 md:w-8" />
                 )}

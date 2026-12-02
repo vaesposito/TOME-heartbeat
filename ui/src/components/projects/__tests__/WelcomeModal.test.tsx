@@ -34,7 +34,7 @@ describe("the welcome", () => {
 
     await user.click(screen.getByRole("button", { name: "Go to TOME" }));
 
-    expect(onEnter).toHaveBeenCalledWith({ avatar: null, motto: "" });
+    expect(onEnter).toHaveBeenCalledWith({ avatar: null, motto: "", photo: null });
   });
 
   it("carries the avatar and motto into the first-time flow", async () => {
@@ -42,13 +42,14 @@ describe("the welcome", () => {
     const onFirstTime = jest.fn();
     render(<WelcomeModal open onFirstTime={onFirstTime} onEnter={jest.fn()} />);
 
-    await user.click(screen.getByRole("button", { name: "Iris" }));
+    await user.click(screen.getByRole("button", { name: "Nibbles" }));
     await user.type(screen.getByLabelText("Motto"), "Keep the week short");
     await user.click(screen.getByRole("button", { name: "1st time flow" }));
 
     expect(onFirstTime).toHaveBeenCalledWith({
-      avatar: "iris",
+      avatar: "nibbles",
       motto: "Keep the week short",
+      photo: null,
     });
   });
 });

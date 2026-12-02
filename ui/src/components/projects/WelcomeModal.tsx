@@ -5,9 +5,11 @@ import * as React from "react";
 import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
 import {
   MOTTO_MAX,
+  UPLOAD_AVATAR,
   WELCOME_AVATARS,
   type WelcomeProfile,
 } from "@/components/projects/welcome";
+import { portraitFromFile } from "@/components/projects/welcome-photo";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -34,11 +36,21 @@ export function WelcomeModal({
   onEnter: (profile: WelcomeProfile) => void;
 }) {
   const [avatar, setAvatar] = React.useState<string | null>(null);
+  const [photo, setPhoto] = React.useState<string | null>(null);
   const [motto, setMotto] = React.useState("");
   const leaving = React.useRef<"flow" | "enter" | null>(null);
+  const fileRef = React.useRef<HTMLInputElement>(null);
 
   function profile(): WelcomeProfile {
-    return { avatar, motto };
+    return { avatar, motto, photo: avatar === UPLOAD_AVATAR ? photo : null };
+  }
+
+  async function onFile(file: File | undefined) {
+    if (!file) return;
+    const next = await portraitFromFile(file);
+    if (!next) return;
+    setPhoto(next);
+    setAvatar(UPLOAD_AVATAR);
   }
 
   function choose(kind: "flow" | "enter") {
@@ -85,18 +97,50 @@ export function WelcomeModal({
                     type="button"
                     aria-pressed={selected}
                     aria-label={entry.name}
-                    onClick={() => setAvatar(selected ? null : entry.id)}
+                    onClick={() => {
+                      setAvatar(selected ? null : entry.id);
+                      setPhoto(null);
+                    }}
                     className={cn(
-                      "rounded-full p-0.5 transition",
+                      "flex flex-col items-center gap-1 rounded-xl p-1 transition",
                       selected
                         ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
-                        : "hover:ring-2 hover:ring-primary/40 hover:ring-offset-2 hover:ring-offset-background",
+                        : "hover:bg-muted",
                     )}
                   >
                     <WelcomeAvatar id={entry.id} className="h-12 w-12" />
+                    <span className="w-full truncate text-center text-[10px] text-muted-foreground">
+                      {entry.name}
+                    </span>
                   </button>
                 );
               })}
+            </div>
+            <div className="flex items-center gap-2 pt-1">
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="sr-only"
+                aria-label="Upload a picture"
+                onChange={(event) => {
+                  void onFile(event.target.files?.[0]);
+                  event.target.value = "";
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full border border-border px-2 py-1 text-xs text-muted-foreground hover:text-foreground",
+                  avatar === UPLOAD_AVATAR && "border-primary text-foreground",
+                )}
+              >
+                {avatar === UPLOAD_AVATAR && photo ? (
+                  <WelcomeAvatar id={UPLOAD_AVATAR} photo={photo} className="h-6 w-6" />
+                ) : null}
+                Upload a picture
+              </button>
             </div>
           </fieldset>
 
