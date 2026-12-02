@@ -19,7 +19,7 @@ describe("how a notification reads", () => {
     expect(reading.space).toBe("Build pipeline");
     expect(reading.who).toBe("Jordan Bell");
     expect(reading.when).not.toBe("");
-    expect(reading.page).toBe("Cache key");
+    expect(reading.page).toBe("Jordan Bell tagged you on What goes into a cache key");
     expect(reading.where).toBe("");
     expect(reading.happened).toBe("");
     expect(reading.note).toMatch(/^Worth saying here/);
@@ -43,8 +43,8 @@ describe("how a notification reads", () => {
     expect(reading.note).toBe("");
     expect(reading.space).toBe("Build pipeline");
     expect(reading.where).toBe("decisions/cache-key.md");
-    expect(reading.page).toBe("Cache key");
-    expect(reading.happened).toBe("Open 3 days");
+    expect(reading.page).toBe("Vendored dependencies are not reproducible");
+    expect(reading.happened).toBe("Update");
   });
 
   it("reads everything else as followed, and calls an error an error", () => {

@@ -176,19 +176,6 @@ interface ReadableNotification {
 
 const NOTE_MAX = 80;
 
-function isPagePath(reference: string): boolean {
-  return reference.includes("/") || /\.[a-z0-9]+$/i.test(reference);
-}
-
-function pageTitleOf(title: string, reference?: string): string {
-  const ref = reference?.trim() ?? "";
-  if (!isPagePath(ref)) return title.trim();
-  const file = ref.split("/").pop()?.replace(/\.[a-z0-9]+$/i, "") ?? "";
-  const words = file.replace(/[-_]+/g, " ").trim();
-  if (!words) return title.trim();
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
 function messageStart(message: string | undefined, page: string): string {
   const clean = message?.replace(/\s+/g, " ").trim() ?? "";
   if (!clean || clean === page) return "";
@@ -199,8 +186,6 @@ function messageStart(message: string | undefined, page: string): string {
 function whatHappened(notification: ReadableNotification): string {
   if (notification.resolved || notification.lifecycle_status === "resolved") return "Resolved";
   if (notification.severity === "error") return "Error";
-  const label = notification.event_label?.trim();
-  if (label) return label;
   const action = resolvedAction({
     action: notification.action,
     category: notification.category ?? "general",
@@ -222,7 +207,7 @@ export function notificationReading(notification: ReadableNotification): Notific
   const important =
     !tagged && (notification.needs_attention === true || notification.severity === "error");
   const kind: NotificationKind = tagged ? "tagged" : important ? "important" : "followed";
-  const page = pageTitleOf(notification.title, notification.reference);
+  const page = notification.title.trim();
   const where = notification.reference?.trim() ?? "";
   return {
     kind,
@@ -230,7 +215,7 @@ export function notificationReading(notification: ReadableNotification): Notific
     space: notification.entity_title?.trim() ?? "",
     who: kind === "tagged" ? notification.actor_name?.trim() ?? "" : "",
     when: notificationTimestamp(notification.created_at),
-    where: kind === "tagged" || where === page ? "" : where,
+    where: kind === "tagged" || !where || where === page ? "" : where,
     page,
     happened: kind === "tagged" ? "" : whatHappened(notification),
     note: kind === "tagged" ? messageStart(notification.message, page) : "",
