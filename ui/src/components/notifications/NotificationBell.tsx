@@ -5,15 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
 
-import {
-  AttentionMark,
-} from "@/components/notifications/NotificationIcons";
-import {
-  notificationAccent,
-  notificationByline,
-  notificationOrigin,
-  notificationType,
-} from "@/components/notifications/notification-presentation";
+import { NotificationFacts } from "@/components/notifications/NotificationFacts";
 import { UnreadDot } from "@/components/notifications/UnreadDot";
 import { NOTIFICATION_SETTINGS_HREF } from "@/components/settings/settings-routes";
 import { Button } from "@/components/ui/button";
@@ -57,20 +49,6 @@ function readCollapsedGroups(): NotificationGroupKey[] {
     // A collapsed section is a convenience, never worth failing the header for.
     return [];
   }
-}
-
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
-
-/** Compact age ("now", "4m", "2h", "3d", "5w") for the right edge of a row. */
-function relativeAge(isoDate: string): string {
-  const elapsed = Date.now() - new Date(isoDate).getTime();
-  if (!Number.isFinite(elapsed) || elapsed < MINUTE) return "now";
-  if (elapsed < HOUR) return `${Math.floor(elapsed / MINUTE)}m`;
-  if (elapsed < DAY) return `${Math.floor(elapsed / HOUR)}h`;
-  if (elapsed < 7 * DAY) return `${Math.floor(elapsed / DAY)}d`;
-  return `${Math.floor(elapsed / (7 * DAY))}w`;
 }
 
 function unwrapPage(value: unknown): GroupedInAppNotificationPage {
@@ -154,20 +132,11 @@ function currentNotificationHref(href: string): string {
 
 function NotificationItem({
   notification,
-  sectionLabel,
   onOpen,
 }: {
   notification: InAppNotificationView;
-  /** Section this row sits under, if any — used to avoid repeating it. */
-  sectionLabel?: string;
   onOpen: (notification: InAppNotificationView) => void;
 }) {
-  const origin = notificationOrigin(notification);
-  // Inside a section the header already names the source; repeating it on
-  // every row is noise. Ungrouped, the tag is the only thing that says it.
-  const showOrigin = origin.toLowerCase() !== sectionLabel?.toLowerCase();
-  const byline = notificationByline(notification);
-
   return (
     <li className="border-b last:border-b-0">
       <button
@@ -181,58 +150,7 @@ function NotificationItem({
             up down the list and the rows keep one left margin. */}
         <UnreadDot unread={!notification.read} className="mt-[0.4375rem]" />
 
-        <span className="min-w-0 flex-1">
-          {/* Where it came from, what happened, which project, and when;
-              then the headline; then what it says. The same order a row
-              takes on a project's Home, so a notification does not rearrange
-              itself depending on where it is met. */}
-          <span className="flex items-baseline gap-2">
-            <span className="min-w-0 flex-1 truncate text-xs">
-              {showOrigin ? (
-                <span className="mr-1.5 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-foreground/70">
-                  {origin}
-                </span>
-              ) : null}
-              <span className={cn("font-medium", notificationAccent(notification))}>
-                {notificationType(notification)}
-              </span>
-              {notification.entity_title ? (
-                <span className="text-foreground/70">
-                  {" · "}
-                  {notification.entity_title}
-                </span>
-              ) : null}
-            </span>
-            <AttentionMark notification={notification} focusable={false} />
-            <span
-              className="shrink-0 text-[11px] text-foreground/70"
-              title={new Date(notification.created_at).toLocaleString()}
-            >
-              {relativeAge(notification.created_at)}
-            </span>
-          </span>
-
-          {/* Two lines: the dropdown is narrow, and a headline cut off at
-              one line loses the point of being sent. */}
-          <span
-            className={cn(
-              "mt-0.5 line-clamp-2 text-sm leading-snug",
-              notification.read ? "font-medium" : "font-semibold",
-            )}
-          >
-            {notification.title}
-          </span>
-          {byline ? (
-            <span className="mt-0.5 block truncate text-xs text-foreground/80">
-              {byline.text}
-            </span>
-          ) : null}
-          {notification.lifecycle_status === "resolved" ? (
-            <span className="mt-1 inline-block rounded-full border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-foreground/70">
-              Resolved
-            </span>
-          ) : null}
-        </span>
+        <NotificationFacts notification={notification} emphasize={!notification.read} />
       </button>
     </li>
   );
@@ -289,7 +207,6 @@ function NotificationSection({
             <NotificationItem
               key={notification.id}
               notification={notification}
-              sectionLabel={label}
               onOpen={onOpen}
             />
           ))}

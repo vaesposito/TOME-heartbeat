@@ -3,14 +3,8 @@
 import Link from "next/link";
 import * as React from "react";
 
-import { AttentionMark } from "@/components/notifications/NotificationIcons";
-import {
-  artifactLink,
-  notificationByline,
-  notificationOrigin,
-  notificationTimestamp,
-  notificationType,
-} from "@/components/notifications/notification-presentation";
+import { NotificationFacts } from "@/components/notifications/NotificationFacts";
+import { artifactLink } from "@/components/notifications/notification-presentation";
 import { UnreadDot } from "@/components/notifications/UnreadDot";
 import { homeLinkClass } from "@/components/tome/home/HomeCard";
 import { cn } from "@/lib/utils";
@@ -19,11 +13,8 @@ import type { TomeSummaryItem } from "@/types/tome-summary";
 /**
  * A notification as a home-page card shows it.
  *
- * The same facts in the same order as the inbox — where it came from and what
- * happened, the headline, who did it, when — but the whole row is one link
- * and the Dismiss and Open buttons are gone. A card three columns wide has no
- * room for them, and a home page is read to find out what to look at next;
- * working through the list is what the inbox is for.
+ * The same facts as the bell: tagged, important, or followed, and only the
+ * lines that kind carries. The whole row is one link.
  */
 export function HomeNotificationRow({
   item,
@@ -47,56 +38,15 @@ export function HomeNotificationRow({
 }) {
   const target = artifactLink(item, viewing);
   const mentioned = item.reason === "mentioned";
-  const byline = notificationByline({ ...item, mentioned });
-  const type = notificationType({ ...item, mentioned });
 
   const body = (
     <>
       <UnreadDot unread={!item.read && !item.resolved} className="mt-[0.375rem]" />
-
-      <span className="min-w-0 flex-1">
-        <span className="block min-w-0 truncate text-[11px] text-muted-foreground">
-          {notificationOrigin(item)}
-          {" · "}
-          {type}
-          {/* Named only when it is not the space being read. A BHAG's or an
-              Area's cards gather rows from everything beneath them, and
-              "posted October status" says nothing without knowing where;
-              on a project's own page every row is the same entity and
-              repeating it on each one is noise. */}
-          {item.entity_slug !== viewing && item.entity_title
-            ? ` · ${item.entity_title}`
-            : ""}
-          {item.reference ? ` · ${item.reference}` : ""}
-        </span>
-        <span
-          className={cn(
-            "mt-0.5 block truncate text-xs",
-            item.read ? "font-medium" : "font-semibold",
-            target && homeLinkClass,
-          )}
-        >
-          {item.title}
-        </span>
-        {byline && (
-          <span className="mt-0.5 block truncate text-[11px] text-foreground/70">
-            {byline.text}
-          </span>
-        )}
-      </span>
-
-      {/* Against the row's right edge with the mark outside it, as in the
-          inbox, so "when" and "look at this" are found in the same place on
-          every surface that shows a notification. */}
-      <span className="shrink-0 whitespace-nowrap text-[11px] tabular-nums text-foreground/60">
-        {item.resolved ? "Resolved" : notificationTimestamp(item.created_at)}
-      </span>
-      <span className="flex w-3.5 shrink-0 justify-end">
-        <AttentionMark
-          notification={{ ...item, mentioned }}
-          focusable={!target}
-        />
-      </span>
+      <NotificationFacts
+        notification={{ ...item, mentioned }}
+        emphasize={!item.read && !item.resolved}
+        pageClassName={target ? homeLinkClass : undefined}
+      />
     </>
   );
 

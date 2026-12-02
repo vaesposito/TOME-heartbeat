@@ -161,9 +161,9 @@ describe("HomeNotificationList", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
 
-  it("leaves the entity unsaid on its own page", () => {
+  it("names the space on its own page", () => {
     list([item()]);
-    expect(screen.queryByText(/Example Project/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Example Project/)).toBeInTheDocument();
   });
 
   it("names the entity when the row came from somewhere else", () => {

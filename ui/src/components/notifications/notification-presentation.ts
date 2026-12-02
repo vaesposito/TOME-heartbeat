@@ -135,6 +135,108 @@ function resolvedAction(notification: TypedRow): NotificationAction {
   return action;
 }
 
+export type NotificationKind = "tagged" | "important" | "followed";
+
+/** The facts a notification row is allowed to show. */
+export interface NotificationReading {
+  kind: NotificationKind;
+  /** "Tagged", "Important", or "Followed". */
+  kindLabel: string;
+  space: string;
+  /** Who tagged this reader. Only a tagged row has one. */
+  who: string;
+  when: string;
+  /** Where it happened: a path, when the row has one. */
+  where: string;
+  /** The page, or the title when there is no page. */
+  page: string;
+  /** New page, update, error, or the sender's own short phrase. */
+  happened: string;
+  /** The start of a tag's message, when there is one. */
+  note: string;
+}
+
+interface ReadableNotification {
+  title: string;
+  message?: string;
+  severity?: string;
+  action?: NotificationAction;
+  category?: InAppNotificationCategory;
+  created_at: string;
+  event_label?: string;
+  lifecycle_status?: InAppNotificationLifecycleStatus;
+  reference?: string;
+  actor_name?: string;
+  entity_title?: string;
+  needs_attention?: boolean;
+  mentioned?: boolean;
+  reason?: string;
+  resolved?: boolean;
+}
+
+const NOTE_MAX = 80;
+
+function isPagePath(reference: string): boolean {
+  return reference.includes("/") || /\.[a-z0-9]+$/i.test(reference);
+}
+
+function pageTitleOf(title: string, reference?: string): string {
+  const ref = reference?.trim() ?? "";
+  if (!isPagePath(ref)) return title.trim();
+  const file = ref.split("/").pop()?.replace(/\.[a-z0-9]+$/i, "") ?? "";
+  const words = file.replace(/[-_]+/g, " ").trim();
+  if (!words) return title.trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+function messageStart(message: string | undefined, page: string): string {
+  const clean = message?.replace(/\s+/g, " ").trim() ?? "";
+  if (!clean || clean === page) return "";
+  if (clean.length <= NOTE_MAX) return clean;
+  return `${clean.slice(0, NOTE_MAX).trimEnd()}…`;
+}
+
+function whatHappened(notification: ReadableNotification): string {
+  if (notification.resolved || notification.lifecycle_status === "resolved") return "Resolved";
+  if (notification.severity === "error") return "Error";
+  const label = notification.event_label?.trim();
+  if (label) return label;
+  const action = resolvedAction({
+    action: notification.action,
+    category: notification.category ?? "general",
+    created_at: notification.created_at,
+    event_label: notification.event_label,
+    lifecycle_status: notification.lifecycle_status,
+  });
+  return action === "new" ? "New page" : "Update";
+}
+
+/**
+ * The three ways a notification is read, and nothing else.
+ *
+ * Tagged names who did it and may open with their message. Important and
+ * followed name the space, when, where, the page, and what happened.
+ */
+export function notificationReading(notification: ReadableNotification): NotificationReading {
+  const tagged = notification.mentioned === true || notification.reason === "mentioned";
+  const important =
+    !tagged && (notification.needs_attention === true || notification.severity === "error");
+  const kind: NotificationKind = tagged ? "tagged" : important ? "important" : "followed";
+  const page = pageTitleOf(notification.title, notification.reference);
+  const where = notification.reference?.trim() ?? "";
+  return {
+    kind,
+    kindLabel: kind === "tagged" ? "Tagged" : kind === "important" ? "Important" : "Followed",
+    space: notification.entity_title?.trim() ?? "",
+    who: kind === "tagged" ? notification.actor_name?.trim() ?? "" : "",
+    when: notificationTimestamp(notification.created_at),
+    where: kind === "tagged" || where === page ? "" : where,
+    page,
+    happened: kind === "tagged" ? "" : whatHappened(notification),
+    note: kind === "tagged" ? messageStart(notification.message, page) : "",
+  };
+}
+
 /**
  * The row's type, in the Type filter's own words.
  *

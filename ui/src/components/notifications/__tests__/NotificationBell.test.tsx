@@ -174,7 +174,7 @@ it("stays a flat list when only one group has anything in it", async () => {
   expect(list.queryByRole("button", { expanded: false })).not.toBeInTheDocument();
 });
 
-it("labels global platform incidents and their resolved lifecycle",async () => {
+it("reads a recovered incident as followed, with what happened", async () => {
   global.fetch = jest.fn(async () => ({
     ok: true,
     json: async () => ({
@@ -198,6 +198,7 @@ it("labels global platform incidents and their resolved lifecycle",async () => {
   render(<NotificationBell enabled />);
   fireEvent.click(await screen.findByRole("button",{ name: "Notifications" }));
 
-  expect(await screen.findByText("Platform")).toBeInTheDocument();
+  expect(await screen.findByText("Followed")).toBeInTheDocument();
+  expect(screen.getByText("Chat Runtime recovered")).toBeInTheDocument();
   expect(screen.getByText("Resolved")).toBeInTheDocument();
 });
