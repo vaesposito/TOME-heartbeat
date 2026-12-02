@@ -30,7 +30,7 @@ describe("the profile", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "See who else has Silver" }));
 
-    expect(screen.getByText("Priya Raman")).toBeInTheDocument();
+    expect(screen.getByText(/Priya Raman/)).toHaveTextContent("Priya Raman · Owner");
     expect(screen.queryByText("Sam Okafor")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Race Priya Raman" }));

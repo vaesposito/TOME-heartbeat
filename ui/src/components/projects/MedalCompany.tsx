@@ -65,7 +65,15 @@ export function MedalCompany({
             {others.map((person) => (
               <li key={person.email} className="flex items-center gap-2 py-1">
                 <WelcomeAvatar id={person.avatar} className="h-7 w-7 shrink-0" />
-                <span className="min-w-0 flex-1 truncate text-sm">{person.name}</span>
+                <span className="min-w-0 flex-1 truncate text-sm">
+                  {person.name}
+                  {person.roles.length > 0 ? (
+                    <span className="text-muted-foreground">
+                      {" "}
+                      · {person.roles[0].role}
+                    </span>
+                  ) : null}
+                </span>
                 <button
                   type="button"
                   aria-label={`Race ${person.name}`}
