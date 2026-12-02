@@ -102,6 +102,57 @@ export function MedalCompany({
   );
 }
 
+const BURSTS: ReadonlyArray<{ left: string; top: string; delay: string; color: string }> = [
+  { left: "22%", top: "24%", delay: "0s", color: "#F6D7A2" },
+  { left: "70%", top: "18%", delay: "0.28s", color: "#7EB6FF" },
+  { left: "46%", top: "36%", delay: "0.55s", color: "#FFF7E8" },
+  { left: "80%", top: "46%", delay: "0.82s", color: "#F6D7A2" },
+  { left: "30%", top: "58%", delay: "1.05s", color: "#9CC4F0" },
+];
+
+/** Sparks when you finish first. The sentence under the track still says so. */
+function Fireworks() {
+  const [motion, setMotion] = useState(true);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => setMotion(!query.matches);
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
+  if (!motion) return null;
+  return (
+    <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
+      <style>{`
+        @keyframes tome-spark {
+          0% { transform: translate(0, 0) scale(1); opacity: 1; }
+          100% { transform: translate(var(--spark-x), var(--spark-y)) scale(0.2); opacity: 0; }
+        }
+      `}</style>
+      {BURSTS.map((burst) => (
+        <span key={`${burst.left}-${burst.top}`} className="absolute" style={{ left: burst.left, top: burst.top }}>
+          {Array.from({ length: 8 }, (_, ray) => {
+            const angle = (ray / 8) * Math.PI * 2;
+            return (
+              <span
+                key={ray}
+                className="absolute left-0 top-0 h-1.5 w-1.5 rounded-full"
+                style={{
+                  background: burst.color,
+                  animation: "tome-spark 1.1s ease-out infinite",
+                  animationDelay: burst.delay,
+                  ["--spark-x" as string]: `${Math.cos(angle) * 42}px`,
+                  ["--spark-y" as string]: `${Math.sin(angle) * 32}px`,
+                }}
+              />
+            );
+          })}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /** Move the runners on the track. The portraits stay mounted. */
 function paintLane(root: HTMLElement | null, racer: RaceState["you"]) {
   if (!root) return;
@@ -207,6 +258,7 @@ function MedalRace({
         ))}
         <Lane laneRef={themLane} name={rival.name} avatar={rival.avatar} top />
         <Lane laneRef={youLane} name="You" avatar={youAvatar} photo={youPhoto} />
+        {outcome === "You got there first." ? <Fireworks /> : null}
       </div>
       <div className="mt-3 flex items-center gap-2">
         {outcome ? (
