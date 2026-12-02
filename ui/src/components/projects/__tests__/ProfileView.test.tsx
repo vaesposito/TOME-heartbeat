@@ -34,6 +34,11 @@ describe("the profile", () => {
     expect(screen.queryByText("Sam Okafor")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Race Priya Raman" }));
+    expect(screen.getByRole("dialog", { name: "Race Priya Raman" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Jump" })).toBeInTheDocument();
+    for (const key of ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]) {
+      fireEvent.keyDown(window, { key });
+    }
+    expect(screen.getByRole("dialog", { name: "Race Priya Raman" })).toBeInTheDocument();
   });
 });

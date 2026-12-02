@@ -6,6 +6,13 @@ import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
 import { gateNear, GATES, RACE_LENGTH, startRace, stepRace, type RaceState } from "@/components/projects/medal-race";
 import { medalById, type MedalTier } from "@/components/tome/medals";
 import { sameMedal, type Person } from "@/components/tome/people";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 /**
  * Who else holds the medal you just reached, and a short race against one of them.
@@ -72,14 +79,22 @@ export function MedalCompany({
           </ul>
         )
       ) : null}
-      {open && rival ? (
-        <MedalRace
-          rival={rival}
-          youAvatar={youAvatar || "rune"}
-          youPhoto={youPhoto}
-          onBack={() => setRival(null)}
-        />
-      ) : null}
+      <Dialog open={rival !== null} onOpenChange={(next) => { if (!next) setRival(null); }}>
+        {rival ? (
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Race {rival.name}</DialogTitle>
+              <DialogDescription>Arrows jump the gates.</DialogDescription>
+            </DialogHeader>
+            <MedalRace
+              rival={rival}
+              youAvatar={youAvatar || "rune"}
+              youPhoto={youPhoto}
+              onBack={() => setRival(null)}
+            />
+          </DialogContent>
+        ) : null}
+      </Dialog>
     </div>
   );
 }
@@ -113,6 +128,17 @@ function MedalRace({
     jump.current = true;
   }
 
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key === " " || event.key.startsWith("Arrow")) {
+        event.preventDefault();
+        hop();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [race.done]);
+
   const outcome =
     race.winner === "you"
       ? "You got there first."
@@ -123,19 +149,8 @@ function MedalRace({
           : null;
 
   return (
-    <div
-      className="mt-3"
-      onKeyDown={(event) => {
-        if (event.key === " " || event.key === "ArrowUp") {
-          event.preventDefault();
-          hop();
-        }
-      }}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm">
-          Race <span className="font-medium">{rival.name}</span>
-        </p>
+    <div className="mt-1">
+      <div className="flex justify-end">
         <button type="button" onClick={onBack} className="text-xs text-muted-foreground hover:text-foreground">
           Back
         </button>
@@ -175,7 +190,7 @@ function MedalRace({
           </button>
         ) : (
           <span className="text-xs text-muted-foreground">
-            {gateNear(race.you.progress) ? "A gate is close." : "Jump the gates."}
+            {gateNear(race.you.progress) ? "A gate is close." : "Arrows jump the gates."}
           </span>
         )}
       </div>
