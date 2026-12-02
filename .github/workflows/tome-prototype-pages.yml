@@ -48,7 +48,7 @@ jobs:
           PROTOTYPE_BASE_PATH: /${{ github.event.repository.name }}
         run: npx next build prototype
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
         # Turns Pages on for the repository the first time this runs, so
         # publishing the prototype does not also require a trip through the
         # repository's settings.
