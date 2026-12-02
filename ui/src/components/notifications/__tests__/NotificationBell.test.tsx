@@ -70,6 +70,9 @@ it("shows unread approval outcomes and marks one read when opened", async () => 
     name: "1 unread notifications",
   });
   fireEvent.click(trigger);
+  expect(await screen.findByRole("button", { name: /Amplify to My Pod/ })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /^Kudos/ })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Ask owner in Webex/ })).toBeInTheDocument();
   fireEvent.click(await screen.findByText("Request rejected"));
 
   expect(mockPush).toHaveBeenCalledWith(
