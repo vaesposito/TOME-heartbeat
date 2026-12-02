@@ -68,14 +68,6 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
       "A like means you agree. A heart means it mattered. A rocket means it should travel. Amplify shares it with your pod, Kudos says it was well done, and Ask owner opens Webex.",
   },
   {
-    id: "list",
-    anchor: "notification-amplify",
-    route: () => "/notifications",
-    title: "Every notification is on the list",
-    body:
-      "All notifications keeps the whole set, with the same marks as the bell. Come back to one here when the bell has moved on.",
-  },
-  {
     id: "followers",
     anchor: "home-followers",
     opens: ["home-followers"],

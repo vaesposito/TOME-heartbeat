@@ -9,7 +9,6 @@ describe("the heartbeat walkthrough", () => {
       "role",
       "save",
       "reactions",
-      "list",
       "followers",
       "author",
       "page-reactions",
@@ -18,11 +17,8 @@ describe("the heartbeat walkthrough", () => {
     ]);
   });
 
-  it("keeps the profile and the list off a project", () => {
+  it("keeps the profile off a project", () => {
     const subject = { slug: null, pagePath: null, otherSlug: null };
     expect(HEARTBEAT_TOUR.find((step) => step.id === "streak")?.route?.(subject)).toBe("/profile");
-    expect(HEARTBEAT_TOUR.find((step) => step.id === "list")?.route?.(subject)).toBe(
-      "/notifications",
-    );
   });
 });
