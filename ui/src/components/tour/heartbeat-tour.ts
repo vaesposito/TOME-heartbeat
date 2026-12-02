@@ -33,7 +33,7 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
     route: () => "/profile",
     title: "A streak is three lights",
     body:
-      "Three visits this week draw a trail out of the cube. The sentence under it is the same one the bell can congratulate you with.",
+      "Three visits this week are three lights on a path. The sentence under it is the same one the bell can congratulate you with.",
   },
   {
     id: "medal",

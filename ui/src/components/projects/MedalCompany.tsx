@@ -38,7 +38,7 @@ export function MedalCompany({
   const [rival, setRival] = useState<Person | null>(null);
 
   return (
-    <div className="mt-4">
+    <div>
       <button
         type="button"
         aria-expanded={open}

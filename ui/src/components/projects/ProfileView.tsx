@@ -41,7 +41,7 @@ function MedalPath({ current }: { current: MedalTier }) {
   const traveled = (hereIndex / (MEDALS.length - 1)) * 100;
 
   return (
-    <div className="relative mt-6">
+    <div className="relative">
       <div
         className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-[2.05rem] h-0 -translate-y-1/2"
         aria-hidden="true"
@@ -141,21 +141,27 @@ export function ProfileView() {
         <p className="mt-3 text-sm">
           You used TOME {STREAK_VISITS} times this week. You&apos;re on a streak.
         </p>
+      </section>
 
-        <div className="mt-6" data-tour="profile-medal">
-          <div className="flex items-center gap-4">
-            <MedalArt tier={current.id} className="h-28 w-24 shrink-0" />
-            <div>
-              <h2 className="text-sm font-semibold">{current.label} medal</h2>
-              <p className="mt-2 text-sm">
-                <span className="font-medium">To reach {gold.label} </span>
-                <span className="text-muted-foreground">{gold.behavior}.</span>
-              </p>
-            </div>
+      <section className="mt-4 rounded-xl border border-border bg-card p-4" data-tour="profile-medal">
+        <div className="flex items-center gap-4">
+          <MedalArt tier={current.id} className="h-28 w-24 shrink-0" />
+          <div>
+            <h2 className="text-sm font-semibold">{current.label} medal</h2>
+            <p className="mt-2 text-sm">
+              <span className="font-medium">To reach {gold.label} </span>
+              <span className="text-muted-foreground">{gold.behavior}.</span>
+            </p>
           </div>
-          <MedalPath current={current.id} />
-          <MedalCompany tier={current.id} youAvatar={avatar} youPhoto={photo} />
         </div>
+      </section>
+
+      <section className="mt-4 rounded-xl border border-border bg-card p-4">
+        <MedalPath current={current.id} />
+      </section>
+
+      <section className="mt-4 rounded-xl border border-border bg-card p-4">
+        <MedalCompany tier={current.id} youAvatar={avatar} youPhoto={photo} />
       </section>
 
       <section className="mt-8">

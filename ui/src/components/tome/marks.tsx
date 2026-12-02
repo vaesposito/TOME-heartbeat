@@ -273,41 +273,62 @@ export function MedalArt({
 
 export function StreakArt({ className }: { className?: string }) {
   const uid = useId().replace(/:/g, "");
+  // Three visits this week, each a light standing on the path.
+  const walked = "M 28 98 L 92 98 L 140 62 L 204 62 L 252 94 L 312 70";
   return (
-    <svg viewBox="0 0 360 108" className={className} aria-hidden="true">
+    <svg viewBox="0 0 360 128" className={className} aria-hidden="true">
       <defs>
-        <linearGradient id={`${uid}-tail`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#F6D7A2" stopOpacity="0.15" />
-          <stop offset="40%" stopColor="#F6D7A2" />
+        <linearGradient id={`${uid}-lit`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#C9A36A" />
+          <stop offset="70%" stopColor="#F6D7A2" />
           <stop offset="100%" stopColor="#FFF7E8" />
         </linearGradient>
-        <filter id={`${uid}-glow`} x="-20%" y="-40%" width="140%" height="180%">
-          <feGaussianBlur stdDeviation="2.2" result="blur" />
+        <filter id={`${uid}-glow`} x="-40%" y="-80%" width="180%" height="260%">
+          <feGaussianBlur stdDeviation="2" result="blur" />
           <feMerge>
             <feMergeNode in="blur" />
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
       </defs>
-      <rect width="360" height="108" rx="18" fill="#07090E" />
-      <Stars color="#D6DEEA" />
-      <circle cx="300" cy="22" r="0.8" fill="#F6D7A2" />
-      <circle cx="250" cy="86" r="0.8" fill="#9CC4F0" />
-      <g transform="translate(16,14) scale(0.95)">
-        <Cube uid={`${uid}-cube`} glow="#F6D7A2" />
-      </g>
+      <rect width="360" height="128" rx="18" fill="#07090E" />
+      <circle cx="36" cy="22" r="0.8" fill="#D6DEEA" />
+      <circle cx="84" cy="16" r="0.6" fill="#D6DEEA" />
+      <circle cx="140" cy="28" r="0.7" fill="#9CC4F0" />
+      <circle cx="196" cy="14" r="0.8" fill="#D6DEEA" />
+      <circle cx="250" cy="24" r="0.6" fill="#F6D7A2" />
+      <circle cx="310" cy="18" r="0.8" fill="#D6DEEA" />
+      <circle cx="338" cy="34" r="0.6" fill="#9CC4F0" />
+      <path
+        d="M 312 70 L 344 46"
+        fill="none"
+        stroke="#3A4A5C"
+        strokeWidth="10"
+        strokeLinecap="round"
+        strokeDasharray="2 10"
+      />
+      <path
+        d={walked}
+        fill="none"
+        stroke="#1A2633"
+        strokeWidth="16"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d={walked}
+        fill="none"
+        stroke={`url(#${uid}-lit)`}
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        filter={`url(#${uid}-glow)`}
+      />
       <g filter={`url(#${uid}-glow)`}>
-        <path
-          d="M92 70 C140 70 160 36 210 36 C250 36 270 58 328 28"
-          fill="none"
-          stroke={`url(#${uid}-tail)`}
-          strokeWidth="5"
-          strokeLinecap="round"
-        />
-        <circle cx="168" cy="46" r="5" fill="#F6D7A2" />
-        <circle cx="230" cy="40" r="5.5" fill="#FFE7C2" />
-        <circle cx="328" cy="28" r="7" fill="#FFF7E8" />
-        <circle cx="328" cy="28" r="3" fill="#F6D7A2" />
+        <circle cx="92" cy="98" r="5" fill="#F6D7A2" />
+        <circle cx="204" cy="62" r="5.5" fill="#FFE7C2" />
+        <circle cx="312" cy="70" r="7" fill="#FFF7E8" />
+        <circle cx="312" cy="70" r="3" fill="#F6D7A2" />
       </g>
     </svg>
   );
