@@ -121,7 +121,7 @@ function Glass({ uid }: { uid: string }) {
 
 /**
  * Six legends in the cube's glass. A wyrm, an energy blade, a cowl, a sword
- * in stone, a starship, and a ring you could step through.
+ * in stone, a starship, and a ring with a light set in the band.
  */
 function Portrait({ id, uid }: { id: string; uid: string }) {
   const left = `url(#${uid}-left)`;
@@ -196,11 +196,13 @@ function Portrait({ id, uid }: { id: string; uid: string }) {
     case "bolt":
       return (
         <>
-          <ellipse cx="40" cy="66" rx="14" ry="3" fill="#F8FBFF" fillOpacity="0.16" />
-          <ellipse cx="40" cy="38" rx="18" ry="26" fill="none" stroke="#F8FBFF" strokeWidth="3.5" />
-          <ellipse cx="40" cy="38" rx="12" ry="19" fill={left} />
-          <ellipse cx="40" cy="38" rx="6" ry="11" fill="#F6D7A8" filter={glow} />
-          <rect x="28" y="62" width="24" height="3" rx="1" fill={right} />
+          <ellipse cx="40" cy="64" rx="18" ry="4" fill="#F8FBFF" fillOpacity="0.14" />
+          <ellipse cx="40" cy="44" rx="24" ry="16" fill={right} />
+          <ellipse cx="40" cy="42" rx="24" ry="15" fill={left} />
+          <ellipse cx="40" cy="42" rx="13" ry="8" fill="#07090E" />
+          <ellipse cx="40" cy="40" rx="16" ry="9" fill="none" stroke={top} strokeWidth="1.6" />
+          <ellipse cx="40" cy="34" rx="9" ry="2.4" fill="#F8FBFF" fillOpacity="0.55" />
+          <polygon points="40,26 46,34 40,40 34,34" fill="#F6D7A8" filter={glow} />
         </>
       );
     default:
