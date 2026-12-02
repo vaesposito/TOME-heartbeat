@@ -1,4 +1,5 @@
 # Publish the TOME interface prototype to GitHub Pages.
+# The repository name is the site's path, so another repository is another copy.
 #
 # The prototype is the real screens exported as files, with the API answered
 # from fixtures. It has no server and no data, so there is nothing to
