@@ -20,12 +20,12 @@ export interface WelcomeAvatar {
 }
 
 export const WELCOME_AVATARS: readonly WelcomeAvatar[] = [
-  { id: "rune", name: "Rune", kind: "sigil" },
-  { id: "comet", name: "Comet", kind: "sigil" },
-  { id: "visor", name: "Visor", kind: "sigil" },
-  { id: "helm", name: "Helm", kind: "sigil" },
-  { id: "quark", name: "Quark", kind: "sigil" },
-  { id: "bolt", name: "Bolt", kind: "sigil" },
+  { id: "rune", name: "Lantern", kind: "sigil" },
+  { id: "comet", name: "Moon", kind: "sigil" },
+  { id: "visor", name: "Gate", kind: "sigil" },
+  { id: "helm", name: "Spire", kind: "sigil" },
+  { id: "quark", name: "Orbit", kind: "sigil" },
+  { id: "bolt", name: "Beacon", kind: "sigil" },
 ];
 
 /** A picture the reader supplied, redrawn by us as a small JPEG. */
