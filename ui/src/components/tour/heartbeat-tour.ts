@@ -65,7 +65,7 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
     opens: ["notifications-bell"],
     title: "A notification is a sentence",
     body:
-      "The page, then who tagged you or what happened, and the space it happened in. Open one to go there.",
+      "The page, then who tagged you or what happened, and the space it happened in. Their portrait sits on the row. Rest on it for their name. Open one to go there.",
   },
   {
     id: "reactions",

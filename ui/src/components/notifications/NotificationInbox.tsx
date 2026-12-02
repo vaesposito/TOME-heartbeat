@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { NotificationActions } from "@/components/notifications/NotificationActions";
+import { NotificationActor } from "@/components/notifications/NotificationActor";
 import { NotificationFacts } from "@/components/notifications/NotificationFacts";
 import { NotificationReactions } from "@/components/notifications/NotificationReactions";
 import { UnreadDot } from "@/components/notifications/UnreadDot";
@@ -73,6 +74,7 @@ export function NotificationInbox() {
                 }}
               >
                 <UnreadDot unread={!notification.read} className="mt-[0.4375rem]" />
+                <NotificationActor name={notification.actor_name} />
                 <NotificationFacts notification={notification} emphasize={!notification.read} />
               </button>
               <div className="mt-2 flex flex-wrap items-center gap-1 pl-6" data-tour="notification-reactions">

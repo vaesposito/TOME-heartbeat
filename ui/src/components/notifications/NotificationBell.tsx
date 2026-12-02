@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
 
+import { NotificationActor } from "@/components/notifications/NotificationActor";
 import { NotificationFacts } from "@/components/notifications/NotificationFacts";
 import { NotificationActions } from "@/components/notifications/NotificationActions";
 import { NotificationReactions } from "@/components/notifications/NotificationReactions";
@@ -150,7 +151,7 @@ function NotificationItem({
         {/* Beside the whole block, not beside the title, so the dots line
             up down the list and the rows keep one left margin. */}
         <UnreadDot unread={!notification.read} className="mt-[0.4375rem]" />
-
+        <NotificationActor name={notification.actor_name} />
         <NotificationFacts notification={notification} emphasize={!notification.read} />
       </button>
       <div className="flex flex-wrap items-center gap-1 px-4 pb-3 pl-8" data-tour="notification-reactions">
