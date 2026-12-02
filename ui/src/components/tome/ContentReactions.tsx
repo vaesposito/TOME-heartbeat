@@ -1,172 +1,125 @@
 "use client";
 
+import { Heart, Lightbulb, Rocket, ThumbsUp } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 /**
  * A short response on a page or a note.
  *
- * Four kinds, kept in this browser. A note is a line of text; the other
- * three are a press. Nothing is sent anywhere.
+ * Four marks, each explained when you rest on it. Kept in this browser.
  */
 
 const REACTIONS = [
-  { id: "insightful", mark: "💡", label: "Insightful" },
-  { id: "saved", mark: "🎯", label: "Saved Me Time" },
-  { id: "appreciation", mark: "❤️", label: "Appreciation" },
-  { id: "notes", mark: "💬", label: "Notes" },
+  {
+    id: "like",
+    label: "Like",
+    explain: "Useful. You agree with this.",
+    icon: ThumbsUp,
+  },
+  {
+    id: "insightful",
+    label: "Insightful",
+    explain: "This showed you something new.",
+    icon: Lightbulb,
+  },
+  {
+    id: "heart",
+    label: "Heart",
+    explain: "Appreciation. This mattered to you.",
+    icon: Heart,
+  },
+  {
+    id: "rocket",
+    label: "Rocket",
+    explain: "Send it further. This should travel.",
+    icon: Rocket,
+  },
 ] as const;
 
 type ReactionId = (typeof REACTIONS)[number]["id"];
-
-interface StoredReactions {
-  pressed: ReactionId[];
-  notes: string[];
-}
-
-const EMPTY: StoredReactions = { pressed: [], notes: [] };
-const NOTE_MAX = 200;
 
 function storageKey(target: string): string {
   return `tome.reactions.${target}`;
 }
 
-function readStored(target: string): StoredReactions {
-  if (typeof window === "undefined") return EMPTY;
+function known(id: unknown): id is ReactionId {
+  return REACTIONS.some((reaction) => reaction.id === id);
+}
+
+function readStored(target: string): ReactionId[] {
+  if (typeof window === "undefined") return [];
   try {
     const raw = window.localStorage.getItem(storageKey(target));
-    if (!raw) return EMPTY;
+    if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return EMPTY;
-    const record = parsed as { pressed?: unknown; notes?: unknown };
-    const pressed = Array.isArray(record.pressed)
-      ? record.pressed.filter((id): id is ReactionId =>
-          REACTIONS.some((reaction) => reaction.id === id && id !== "notes"),
-        )
-      : [];
-    const notes = Array.isArray(record.notes)
-      ? record.notes
-          .filter((note): note is string => typeof note === "string")
-          .map((note) => note.replace(/[\u0000-\u001F]/g, "").trim())
-          .filter(Boolean)
-          .slice(0, 20)
-      : [];
-    return { pressed, notes };
+    const list = Array.isArray(parsed)
+      ? parsed
+      : parsed && typeof parsed === "object" && Array.isArray((parsed as { pressed?: unknown }).pressed)
+        ? (parsed as { pressed: unknown[] }).pressed
+        : [];
+    return list.filter(known);
   } catch {
-    return EMPTY;
+    return [];
   }
 }
 
-function writeStored(target: string, value: StoredReactions) {
+function writeStored(target: string, pressed: ReactionId[]) {
   try {
-    window.localStorage.setItem(storageKey(target), JSON.stringify(value));
+    window.localStorage.setItem(storageKey(target), JSON.stringify(pressed));
   } catch {
     // A window that refuses storage still shows the press for this visit.
   }
 }
 
 export function ContentReactions({ target }: { target: string }) {
-  const [stored, setStored] = useState<StoredReactions>(EMPTY);
-  const [draft, setDraft] = useState("");
-  const [noting, setNoting] = useState(false);
+  const [pressed, setPressed] = useState<ReactionId[]>([]);
 
   useEffect(() => {
-    setStored(readStored(target));
-    setDraft("");
-    setNoting(false);
+    setPressed(readStored(target));
   }, [target]);
 
-  function toggle(id: Exclude<ReactionId, "notes">) {
-    setStored((current) => {
-      const pressed = current.pressed.includes(id)
-        ? current.pressed.filter((entry) => entry !== id)
-        : [...current.pressed, id];
-      const next = { ...current, pressed };
+  function toggle(id: ReactionId) {
+    setPressed((current) => {
+      const next = current.includes(id)
+        ? current.filter((entry) => entry !== id)
+        : [...current, id];
       writeStored(target, next);
       return next;
     });
-  }
-
-  function addNote() {
-    const text = draft.replace(/[\u0000-\u001F]/g, "").trim().slice(0, NOTE_MAX);
-    if (!text) return;
-    setStored((current) => {
-      const next = { ...current, notes: [...current.notes, text].slice(-20) };
-      writeStored(target, next);
-      return next;
-    });
-    setDraft("");
-    setNoting(false);
   }
 
   return (
     <div className="border-t border-border px-8 py-3" data-tour="page-reactions">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex items-center gap-1">
         {REACTIONS.map((reaction) => {
-          const pressed =
-            reaction.id === "notes" ? noting || stored.notes.length > 0 : stored.pressed.includes(reaction.id);
+          const on = pressed.includes(reaction.id);
+          const Icon = reaction.icon;
           return (
-            <button
-              key={reaction.id}
-              type="button"
-              aria-pressed={reaction.id === "notes" ? noting : stored.pressed.includes(reaction.id)}
-              onClick={() => {
-                if (reaction.id === "notes") setNoting((open) => !open);
-                else toggle(reaction.id);
-              }}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs",
-                pressed
-                  ? "border-primary/40 bg-primary/10 text-foreground"
-                  : "border-border text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <span aria-hidden>{reaction.mark}</span>
-              {reaction.label}
-              {reaction.id !== "notes" && stored.pressed.includes(reaction.id) ? (
-                <span className="tabular-nums">1</span>
-              ) : null}
-              {reaction.id === "notes" && stored.notes.length > 0 ? (
-                <span className="tabular-nums">{stored.notes.length}</span>
-              ) : null}
-            </button>
+            <Tooltip key={reaction.id}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  aria-label={`${reaction.label}. ${reaction.explain}`}
+                  onClick={() => toggle(reaction.id)}
+                  className={cn(
+                    "inline-flex h-8 w-8 items-center justify-center rounded-full border border-border",
+                    on
+                      ? "border-primary/40 bg-primary/10 text-primary"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <Icon className="h-4 w-4" aria-hidden />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="top">{reaction.explain}</TooltipContent>
+            </Tooltip>
           );
         })}
       </div>
-      {noting ? (
-        <form
-          className="mt-2 flex gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            addNote();
-          }}
-        >
-          <input
-            value={draft}
-            maxLength={NOTE_MAX}
-            onChange={(event) => setDraft(event.target.value)}
-            aria-label="Note"
-            placeholder="A short note"
-            className="h-8 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-primary/40"
-          />
-          <button
-            type="submit"
-            className="rounded-md bg-primary px-2.5 text-xs font-medium text-primary-foreground"
-          >
-            Add
-          </button>
-        </form>
-      ) : null}
-      {stored.notes.length > 0 ? (
-        <ul className="mt-2 space-y-1">
-          {stored.notes.map((note, index) => (
-            <li key={`${index}-${note}`} className="text-xs text-foreground/80">
-              {note}
-            </li>
-          ))}
-        </ul>
-      ) : null}
     </div>
   );
 }

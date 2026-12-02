@@ -5,17 +5,17 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { ContentReactions } from "../ContentReactions";
 
 describe("reactions on a page or a note", () => {
-  it("offers the four responses and keeps a note", () => {
+  it("offers like, insightful, heart, and rocket", () => {
     render(<ContentReactions target="page:build-pipeline:overview.md" />);
 
+    const like = screen.getByRole("button", { name: /Like/ });
     expect(screen.getByRole("button", { name: /Insightful/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Saved Me Time/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Appreciation/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Heart/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Rocket/ })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Notes/ }));
-    fireEvent.change(screen.getByLabelText("Note"), { target: { value: "Worth keeping" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add" }));
-
-    expect(screen.getByText("Worth keeping")).toBeInTheDocument();
+    fireEvent.click(like);
+    expect(like).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(like);
+    expect(like).toHaveAttribute("aria-pressed", "false");
   });
 });
