@@ -5,7 +5,7 @@
  * has a section, which is what makes it a roster rather than a feed.
  */
 
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 
 import { WorklogsPanel } from "../WorklogsPanel";
 
@@ -37,10 +37,16 @@ describe("worklogs", () => {
 
     render(<WorklogsPanel slug="build-pipeline" />);
 
-    expect(await screen.findByText("Avery Quinn")).toBeInTheDocument();
-    expect(screen.getByText("Owner")).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Avery Quinn/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Sam Okafor/ })).toBeInTheDocument();
+    expect(screen.queryByText("Wrote up the gateway decision")).not.toBeInTheDocument();
+    expect(screen.queryByText("Nothing written yet.")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Avery Quinn/ }));
+    expect(screen.getByRole("button", { name: /Avery Quinn/ })).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Wrote up the gateway decision")).toBeInTheDocument();
-    expect(screen.getByText("Sam Okafor")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Sam Okafor/ }));
     expect(screen.getByText("Nothing written yet.")).toBeInTheDocument();
   });
 });

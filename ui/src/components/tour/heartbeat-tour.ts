@@ -93,6 +93,6 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
     unavailable: NO_PROJECT,
     title: "Worklogs are one log per person",
     body:
-      "What each person on the team has written lately, including someone who has written nothing yet. A name opens their card.",
+      "Each person starts closed: a name, a role, and how much they wrote. Open a row to read the log.",
   },
 ];

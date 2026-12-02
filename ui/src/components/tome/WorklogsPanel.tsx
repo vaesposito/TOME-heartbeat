@@ -1,14 +1,14 @@
 "use client";
 
-import { ClipboardList } from "lucide-react";
+import { ChevronDown, ClipboardList } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { PanelShell } from "@/components/tome/PanelHeader";
 import { TomeEmpty } from "@/components/tome/TomeEmpty";
 import { personByHandle, isReader } from "@/components/tome/people";
 import { readWelcome, WELCOME_EVENT } from "@/components/projects/welcome";
-import { UserCardButton } from "@/components/tome/UserCard";
 import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
+import { cn } from "@/lib/utils";
 
 /**
  * What each person on the team has been doing.
@@ -40,6 +40,73 @@ function when(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+function countLabel(count: number): string {
+  if (count === 0) return "Nothing yet";
+  if (count === 1) return "1 entry";
+  return `${count} entries`;
+}
+
+function WorklogRow({
+  member,
+  readerRole,
+}: {
+  member: WorklogMember;
+  readerRole: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const permission = roleLabel(member.role);
+  const title = isReader(member.email || member.name) && readerRole ? readerRole : permission;
+  const entries = member.entries ?? [];
+  const portrait = personByHandle(member.name)?.avatar;
+
+  return (
+    <li className="border-b border-border last:border-b-0">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+        className="flex w-full items-center gap-2 py-2 text-left"
+      >
+        {portrait ? (
+          <WelcomeAvatar id={portrait} className="h-6 w-6 shrink-0" />
+        ) : (
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-medium text-muted-foreground">
+            {initials(member.name)}
+          </span>
+        )}
+        <span className="min-w-0 flex-1 truncate text-sm">
+          <span className="font-medium">{member.name}</span>
+          {title ? <span className="text-muted-foreground"> · {title}</span> : null}
+        </span>
+        <span className="shrink-0 text-xs text-muted-foreground">{countLabel(entries.length)}</span>
+        <ChevronDown
+          className={cn("h-4 w-4 shrink-0 text-muted-foreground", open && "rotate-180")}
+          aria-hidden
+        />
+      </button>
+      {open ? (
+        entries.length === 0 ? (
+          <p className="pb-3 pl-8 text-sm text-muted-foreground">Nothing written yet.</p>
+        ) : (
+          <ol className="space-y-2 pb-3 pl-8">
+            {entries.map((entry) => (
+              <li key={entry.id}>
+                <p className="text-sm">
+                  <span className="text-muted-foreground">{when(entry.at)} · </span>
+                  {entry.title}
+                </p>
+                {entry.detail ? (
+                  <p className="text-sm text-muted-foreground">{entry.detail}</p>
+                ) : null}
+              </li>
+            ))}
+          </ol>
+        )
+      ) : null}
+    </li>
+  );
 }
 
 function roleLabel(role: string | undefined): string {
@@ -112,64 +179,14 @@ export function WorklogsPanel({ slug }: { slug: string }) {
           hint="Worklogs appear once the space has people to write them."
         />
       ) : (
-        <ul className="space-y-4">
-          {members.map((member) => {
-            const permission = roleLabel(member.role);
-            const title =
-              isReader(member.email || member.name) && readerRole ? readerRole : permission;
-            const entries = member.entries ?? [];
-            const portrait = personByHandle(member.name)?.avatar;
-            return (
-              <li
-                key={member.email || member.name}
-                className="rounded-xl border border-border bg-card"
-              >
-                <header className="flex items-center gap-3 border-b border-border px-4 py-3">
-                  {portrait ? (
-                    <WelcomeAvatar id={portrait} className="h-9 w-9 shrink-0" />
-                  ) : (
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-                      {initials(member.name)}
-                    </span>
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <UserCardButton
-                      handle={member.email || member.name}
-                      className="block truncate text-left text-sm font-semibold text-foreground"
-                    >
-                      {member.name}
-                    </UserCardButton>
-                    {title ? (
-                      <span className="block text-xs text-muted-foreground">{title}</span>
-                    ) : null}
-                  </span>
-                </header>
-                {entries.length === 0 ? (
-                  <p className="px-4 py-3 text-sm text-muted-foreground">
-                    Nothing written yet.
-                  </p>
-                ) : (
-                  <ol className="divide-y divide-border">
-                    {entries.map((entry) => (
-                      <li key={entry.id} className="px-4 py-3">
-                        <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                          {when(entry.at)}
-                        </p>
-                        <p className="mt-0.5 text-sm font-medium text-foreground">
-                          {entry.title}
-                        </p>
-                        {entry.detail ? (
-                          <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                            {entry.detail}
-                          </p>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </li>
-            );
-          })}
+        <ul>
+          {members.map((member) => (
+            <WorklogRow
+              key={member.email || member.name}
+              member={member}
+              readerRole={readerRole}
+            />
+          ))}
         </ul>
       )}
     </PanelShell>
