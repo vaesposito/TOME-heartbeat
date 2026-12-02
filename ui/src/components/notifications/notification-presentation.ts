@@ -229,9 +229,9 @@ export function notificationReading(notification: ReadableNotification): Notific
     where: kind === "tagged" || !where || where === page ? "" : where,
     page,
     happened: kind === "tagged" ? "" : whatHappened(notification),
-    // A tag may open with its message. Any other row keeps its message only
-    // when the ending is the way into the next screen.
-    note: kind === "tagged" || noteCue(note) ? note : "",
+    // The sentence under the title. A cue at the end stays whole, so the
+    // row can draw it as the way into the next screen.
+    note,
   };
 }
 

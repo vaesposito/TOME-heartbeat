@@ -43,7 +43,8 @@ export function notificationChrome(
  *
  * The first line is the thing it is about, with when at the right. The
  * second line is one sentence: who tagged you, or what happened, and the
- * space it happened in. A message follows only when it is part of the row.
+ * space it happened in. The message follows under that, the same way on
+ * every row.
  */
 
 function sentence(reading: NotificationReading): string {

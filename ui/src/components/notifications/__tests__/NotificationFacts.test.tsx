@@ -30,6 +30,8 @@ describe("a notification row", () => {
       <NotificationFacts
         notification={{
           title: "Overview was rewritten",
+          message:
+            "The cache now answers about two thirds of all steps; median build time is down to four minutes.",
           created_at: WHEN,
           reference: "overview.md",
           entity_title: "Build pipeline",
@@ -41,6 +43,7 @@ describe("a notification row", () => {
 
     expect(screen.getByText("Overview was rewritten")).toBeInTheDocument();
     expect(screen.getByText("Update in Build pipeline")).toBeInTheDocument();
+    expect(screen.getByText(/two thirds of all steps/)).toBeInTheDocument();
   });
 
   it("keeps Learn more with the impressions sentence", () => {

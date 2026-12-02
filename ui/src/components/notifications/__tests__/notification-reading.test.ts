@@ -40,7 +40,7 @@ describe("how a notification reads", () => {
 
     expect(reading.kind).toBe("important");
     expect(reading.who).toBe("");
-    expect(reading.note).toBe("");
+    expect(reading.note).toBe("Still without an owner.");
     expect(reading.space).toBe("Build pipeline");
     expect(reading.where).toBe("decisions/cache-key.md");
     expect(reading.page).toBe("Vendored dependencies are not reproducible");
