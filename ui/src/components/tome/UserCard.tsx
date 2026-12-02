@@ -8,7 +8,7 @@ import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
 import { readWelcome, WELCOME_EVENT, type WelcomeProfile } from "@/components/projects/welcome";
 import { medalById } from "@/components/tome/medals";
 import { MedalArt } from "@/components/tome/marks";
-import { personByHandle, type Person, type SpaceRole } from "@/components/tome/people";
+import { isReader, personByHandle, READER_EMAIL, type Person, type SpaceRole } from "@/components/tome/people";
 import { cn } from "@/lib/utils";
 
 /**
@@ -19,7 +19,19 @@ import { cn } from "@/lib/utils";
  * stand in for Avery, who is the person this prototype signs in as.
  */
 
-const YOU = "avery.quinn@example.com";
+const YOU = READER_EMAIL;
+
+function ReaderTitle({ handle }: { handle: string }) {
+  const [role, setRole] = useState("");
+  useEffect(() => {
+    const load = () => setRole(isReader(handle) ? (readWelcome()?.role ?? "") : "");
+    load();
+    window.addEventListener(WELCOME_EVENT, load);
+    return () => window.removeEventListener(WELCOME_EVENT, load);
+  }, [handle]);
+  if (!role) return null;
+  return <span className="font-normal text-muted-foreground"> · {role}</span>;
+}
 
 function initials(name: string): string {
   const letters = name
@@ -123,6 +135,7 @@ export function UserCard({
           <span className="min-w-0 flex-1 truncate text-sm">
             <span className="text-muted-foreground">{label ? `${label} ` : ""}</span>
             <span className="font-medium">{person.name}</span>
+            <ReaderTitle handle={person.email || person.name} />
             {medal ? (
               <span className="ml-1.5 inline-flex items-center gap-1 align-middle text-xs text-muted-foreground">
                 <MedalArt tier={medal.id} className="inline h-4 w-3.5" />
@@ -149,6 +162,7 @@ export function UserCard({
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold text-foreground">
             {person.name}
+            <ReaderTitle handle={person.email || person.name} />
             {medal ? (
               <span className="ml-1.5 inline-flex items-center gap-1 align-middle text-xs font-medium text-muted-foreground">
                 <MedalArt tier={medal.id} className="h-5 w-4" />

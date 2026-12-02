@@ -50,10 +50,19 @@ function rolesFor(name: string): SpaceRole[] {
   }));
 }
 
+/** The person this prototype signs in as. */
+export const READER_EMAIL = "avery.quinn@example.com";
+
+/** A name or an email that is the signed-in reader. */
+export function isReader(handle: string): boolean {
+  const key = handle.trim().toLowerCase();
+  return key === READER_EMAIL || key === "avery quinn";
+}
+
 export const PEOPLE: readonly Person[] = [
   {
     name: "Avery Quinn",
-    email: "avery.quinn@example.com",
+    email: READER_EMAIL,
     avatar: "rune",
     motto: "Ship the week in front of you",
     lastContent: "Wrote up the gateway decision",

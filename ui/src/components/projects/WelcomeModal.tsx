@@ -5,6 +5,7 @@ import * as React from "react";
 import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
 import {
   MOTTO_MAX,
+  ROLE_MAX,
   UPLOAD_AVATAR,
   WELCOME_AVATARS,
   type WelcomeProfile,
@@ -38,11 +39,12 @@ export function WelcomeModal({
   const [avatar, setAvatar] = React.useState<string | null>(null);
   const [photo, setPhoto] = React.useState<string | null>(null);
   const [motto, setMotto] = React.useState("");
+  const [role, setRole] = React.useState("");
   const leaving = React.useRef<"flow" | "enter" | null>(null);
   const fileRef = React.useRef<HTMLInputElement>(null);
 
   function profile(): WelcomeProfile {
-    return { avatar, motto, photo: avatar === UPLOAD_AVATAR ? photo : null };
+    return { avatar, motto, role, photo: avatar === UPLOAD_AVATAR ? photo : null };
   }
 
   async function onFile(file: File | undefined) {
@@ -80,7 +82,7 @@ export function WelcomeModal({
               Welcome to TOME
             </DialogTitle>
             <DialogDescription className="text-sm leading-6">
-              Choose your avatar and a motto, if you like. Where would you like to start?
+              Choose your avatar, a motto, and a role, if you like. Where would you like to start?
             </DialogDescription>
           </div>
 
@@ -143,6 +145,20 @@ export function WelcomeModal({
               </button>
             </div>
           </fieldset>
+
+          <label className="block space-y-1.5">
+            <span className="text-sm font-medium text-foreground">
+              Role <span className="font-normal text-muted-foreground">optional</span>
+            </span>
+            <input
+              value={role}
+              maxLength={ROLE_MAX}
+              onChange={(event) => setRole(event.target.value)}
+              placeholder="What you do here"
+              aria-label="Role"
+              className="h-10 w-full rounded-lg border border-border bg-background px-3 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/40"
+            />
+          </label>
 
           <label className="block space-y-1.5">
             <span className="text-sm font-medium text-foreground">

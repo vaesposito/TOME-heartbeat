@@ -9,6 +9,9 @@ export const WELCOME_KEY = "tome.welcome";
 
 export const MOTTO_MAX = 80;
 
+/** A role is a short title, the same length as a line under a name. */
+export const ROLE_MAX = 40;
+
 export interface WelcomeAvatar {
   id: string;
   name: string;
@@ -34,6 +37,8 @@ const PHOTO_MAX = 12_000;
 export interface WelcomeProfile {
   avatar: string | null;
   motto: string;
+  /** What they do, in their own words. Empty until they write one. */
+  role: string;
   photo?: string | null;
 }
 
@@ -41,6 +46,11 @@ export const WELCOME_EVENT = "tome-welcome";
 
 function cleanMotto(value: string): string {
   return value.replace(/[\u0000-\u001F]/g, "").trim().slice(0, MOTTO_MAX);
+}
+
+function cleanRole(value: unknown): string {
+  if (typeof value !== "string") return "";
+  return value.replace(/[\u0000-\u001F]/g, "").trim().slice(0, ROLE_MAX);
 }
 
 /** A JPEG we produced, and nothing else: no SVG, no remote address. */
@@ -71,13 +81,14 @@ export function readWelcome(): WelcomeProfile | null {
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return null;
-    const record = parsed as { seen?: unknown; avatar?: unknown; motto?: unknown };
+    const record = parsed as { seen?: unknown; avatar?: unknown; motto?: unknown; role?: unknown };
     if (record.seen !== true) return null;
     const avatar = knownAvatar(record.avatar);
     const photo = avatar === UPLOAD_AVATAR ? safePhoto((record as { photo?: unknown }).photo) : null;
     return {
       avatar: avatar === UPLOAD_AVATAR && !photo ? null : avatar,
       motto: typeof record.motto === "string" ? cleanMotto(record.motto) : "",
+      role: cleanRole(record.role),
       photo,
     };
   } catch {
@@ -94,6 +105,7 @@ export function saveWelcome(profile: WelcomeProfile): void {
     seen: true,
     avatar: avatar === UPLOAD_AVATAR && !photo ? null : avatar,
     motto: cleanMotto(profile.motto),
+    role: cleanRole(profile.role),
     photo,
   };
   try {

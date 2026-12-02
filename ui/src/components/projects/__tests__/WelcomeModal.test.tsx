@@ -17,6 +17,7 @@ describe("the welcome", () => {
 
     expect(screen.getByRole("heading", { name: "Welcome to TOME" })).toBeInTheDocument();
     expect(screen.getByLabelText("Motto")).toBeInTheDocument();
+    expect(screen.getByLabelText("Role")).toBeInTheDocument();
     for (const avatar of WELCOME_AVATARS) {
       expect(screen.getByRole("button", { name: avatar.name })).toHaveAttribute(
         "aria-pressed",
@@ -34,7 +35,7 @@ describe("the welcome", () => {
 
     await user.click(screen.getByRole("button", { name: "Go to TOME" }));
 
-    expect(onEnter).toHaveBeenCalledWith({ avatar: null, motto: "", photo: null });
+    expect(onEnter).toHaveBeenCalledWith({ avatar: null, motto: "", role: "", photo: null });
   });
 
   it("carries the avatar and motto into the first-time flow", async () => {
@@ -49,6 +50,7 @@ describe("the welcome", () => {
     expect(onFirstTime).toHaveBeenCalledWith({
       avatar: "rune",
       motto: "Keep the week short",
+      role: "",
       photo: null,
     });
   });

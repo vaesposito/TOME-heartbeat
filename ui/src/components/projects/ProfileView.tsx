@@ -10,6 +10,7 @@ import {
   UPLOAD_AVATAR,
   WELCOME_AVATARS,
   WELCOME_EVENT,
+  ROLE_MAX,
   type WelcomeProfile,
 } from "@/components/projects/welcome";
 import { portraitFromFile } from "@/components/projects/welcome-photo";
@@ -29,6 +30,7 @@ const READER = "Avery Quinn";
 export function ProfileView() {
   const [profile, setProfile] = useState<WelcomeProfile | null>(null);
   const [motto, setMotto] = useState("");
+  const [role, setRole] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const current = medalById(YOUR_MEDAL);
   const gold = medalById("gold");
@@ -38,6 +40,7 @@ export function ProfileView() {
       const next = readWelcome();
       setProfile(next);
       setMotto(next?.motto ?? "");
+      setRole(next?.role ?? "");
     };
     load();
     window.addEventListener(WELCOME_EVENT, load);
@@ -48,6 +51,7 @@ export function ProfileView() {
     saveWelcome({
       avatar,
       motto,
+      role,
       photo,
     });
   }
@@ -65,6 +69,9 @@ export function ProfileView() {
         )}
         <div className="min-w-0">
           <p className="text-sm font-medium">{name || "You"}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            {profile?.role ? profile.role : "No role yet"}
+          </p>
           <p className="mt-0.5 text-sm text-muted-foreground">
             {profile?.motto ? profile.motto : "No motto yet"}
           </p>
@@ -152,6 +159,27 @@ export function ProfileView() {
         >
           Upload a picture
         </button>
+        <label className="mt-4 block text-xs font-medium text-muted-foreground" htmlFor="profile-role">
+          Role
+        </label>
+        <input
+          id="profile-role"
+          value={role}
+          maxLength={ROLE_MAX}
+          onChange={(event) => setRole(event.target.value)}
+          onBlur={(event) => {
+            const next = event.target.value;
+            setRole(next);
+            saveWelcome({
+              avatar: profile?.avatar ?? null,
+              motto,
+              role: next,
+              photo: profile?.photo ?? null,
+            });
+          }}
+          placeholder="What you do here"
+          className="mt-1 h-9 w-full rounded-md border border-border bg-background px-2 text-sm outline-none focus:ring-2 focus:ring-primary/40"
+        />
         <label className="mt-4 block text-xs font-medium text-muted-foreground" htmlFor="profile-motto">
           Motto
         </label>

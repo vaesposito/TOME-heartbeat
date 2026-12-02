@@ -19,7 +19,18 @@ describe("a welcome picture", () => {
     );
     expect(readWelcome()?.avatar).toBeNull();
 
-    saveWelcome({ avatar: "rune", motto: "Short" });
-    expect(readWelcome()).toMatchObject({ avatar: "rune", motto: "Short", photo: null });
+    saveWelcome({ avatar: "rune", motto: "Short", role: "Build lead" });
+    expect(readWelcome()).toMatchObject({
+      avatar: "rune",
+      motto: "Short",
+      role: "Build lead",
+      photo: null,
+    });
+
+    saveWelcome({ avatar: "rune", motto: "Short", role: "  Lead\u0000 with a very long title that should not survive intact at all" });
+    const role = readWelcome()?.role ?? "";
+    expect(role.length).toBeLessThanOrEqual(40);
+    expect(role.startsWith("Lead with a very long title")).toBe(true);
+    expect(role.includes("\u0000")).toBe(false);
   });
 });

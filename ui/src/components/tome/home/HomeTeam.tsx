@@ -11,7 +11,8 @@ import {
   homeAction,
 } from "@/components/tome/home/HomeCard";
 import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
-import { personByHandle } from "@/components/tome/people";
+import { readWelcome, WELCOME_EVENT } from "@/components/projects/welcome";
+import { isReader, personByHandle } from "@/components/tome/people";
 import { UserCardButton } from "@/components/tome/UserCard";
 import type { ChildRow } from "@/components/tome/home/HomeChildren";
 import { cn } from "@/lib/utils";
@@ -139,6 +140,14 @@ export function HomeTeam({
   const [failed, setFailed] = React.useState(false);
   /** Bumped by Try again, which is the whole of the retry. */
   const [attempt, setAttempt] = React.useState(0);
+  const [readerRole, setReaderRole] = React.useState("");
+
+  React.useEffect(() => {
+    const load = () => setReaderRole(readWelcome()?.role ?? "");
+    load();
+    window.addEventListener(WELCOME_EVENT, load);
+    return () => window.removeEventListener(WELCOME_EVENT, load);
+  }, []);
 
   React.useEffect(() => {
     if (!slug) return;
@@ -256,7 +265,9 @@ export function HomeTeam({
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">
                 {roster.steward
-                  ? `${roster.steward} can edit`
+                  ? `${roster.steward}${
+                      isReader(roster.steward) && readerRole ? `, ${readerRole},` : ""
+                    } can edit`
                   : "No data steward assigned"}
               </span>
             </p>
@@ -337,7 +348,12 @@ export function HomeTeam({
                     handle={member.email || member.name}
                     className="min-w-0 flex-1 truncate text-left text-xs font-normal text-foreground"
                   >
-                    <span title={member.email}>{member.name}</span>
+                    <span title={member.email}>
+                      {member.name}
+                      {isReader(member.email || member.name) && readerRole
+                        ? ` · ${readerRole}`
+                        : ""}
+                    </span>
                   </UserCardButton>
                   {member.role !== "member" && (
                     <span className="shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] capitalize text-muted-foreground">

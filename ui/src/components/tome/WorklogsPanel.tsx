@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 
 import { PanelShell } from "@/components/tome/PanelHeader";
 import { TomeEmpty } from "@/components/tome/TomeEmpty";
-import { personByHandle } from "@/components/tome/people";
+import { personByHandle, isReader } from "@/components/tome/people";
+import { readWelcome, WELCOME_EVENT } from "@/components/projects/welcome";
 import { UserCardButton } from "@/components/tome/UserCard";
 import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
 
@@ -52,6 +53,14 @@ export function WorklogsPanel({ slug }: { slug: string }) {
   const [members, setMembers] = useState<WorklogMember[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [readerRole, setReaderRole] = useState("");
+
+  useEffect(() => {
+    const load = () => setReaderRole(readWelcome()?.role ?? "");
+    load();
+    window.addEventListener(WELCOME_EVENT, load);
+    return () => window.removeEventListener(WELCOME_EVENT, load);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -105,7 +114,9 @@ export function WorklogsPanel({ slug }: { slug: string }) {
       ) : (
         <ul className="space-y-4">
           {members.map((member) => {
-            const role = roleLabel(member.role);
+            const permission = roleLabel(member.role);
+            const title =
+              isReader(member.email || member.name) && readerRole ? readerRole : permission;
             const entries = member.entries ?? [];
             const portrait = personByHandle(member.name)?.avatar;
             return (
@@ -128,8 +139,8 @@ export function WorklogsPanel({ slug }: { slug: string }) {
                     >
                       {member.name}
                     </UserCardButton>
-                    {role ? (
-                      <span className="block text-xs text-muted-foreground">{role}</span>
+                    {title ? (
+                      <span className="block text-xs text-muted-foreground">{title}</span>
                     ) : null}
                   </span>
                 </header>
