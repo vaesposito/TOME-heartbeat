@@ -21,6 +21,13 @@ import { SpaceCreationFlow } from "@/components/projects/SpaceCreationFlow";
 import { McpConnectDialog } from "@/components/tome/McpConnectDialog";
 import { OnboardingModal } from "@/components/tome/OnboardingModal";
 import { TourMenu } from "@/components/tour/TourStartButton";
+import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
+import { WelcomeModal } from "@/components/projects/WelcomeModal";
+import {
+  readWelcome,
+  saveWelcome,
+  type WelcomeProfile,
+} from "@/components/projects/welcome";
 import { HUB_CTA_CLASS } from "@/components/projects/hub-cta";
 import { OpenFgaModelRepairBanner } from "@/components/tome/OpenFgaModelRepairBanner";
 import { AskTomePlaceholder } from "@/components/tome/AskTomePlaceholder";
@@ -480,6 +487,8 @@ export function ProjectsHub() {
     description: "Outshift Memory Engine",
   });
   const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
+  const [welcome, setWelcome] = useState<WelcomeProfile | null>(null);
   /**
    * Which of the three views is open, kept in the address bar.
    *
@@ -519,13 +528,43 @@ export function ProjectsHub() {
   const [orderSaving, setOrderSaving] = useState(false);
   const [projectQuery, setProjectQuery] = useState("");
 
-  // First-run walkthrough, once per browser (shared key with the wiki). The
-  // Help button reopens it any time.
+  // The greeting once, then the first-run walkthrough for anyone who asks
+  // for it. A reader who goes straight in does not also get the walkthrough.
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (isTourRunning()) return;
-    if (!window.localStorage.getItem(ONBOARDING_SEEN_KEY)) setOnboardingOpen(true);
+    const saved = readWelcome();
+    if (saved) {
+      setWelcome(saved);
+      if (!window.localStorage.getItem(ONBOARDING_SEEN_KEY)) setOnboardingOpen(true);
+      return;
+    }
+    setWelcomeOpen(true);
   }, []);
+
+  const keepWelcome = useCallback((profile: WelcomeProfile) => {
+    saveWelcome(profile);
+    setWelcome(profile);
+    setWelcomeOpen(false);
+  }, []);
+
+  const startFirstTime = useCallback(
+    (profile: WelcomeProfile) => {
+      keepWelcome(profile);
+      setOnboardingOpen(true);
+    },
+    [keepWelcome],
+  );
+
+  const enterTome = useCallback(
+    (profile: WelcomeProfile) => {
+      keepWelcome(profile);
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(ONBOARDING_SEEN_KEY, "1");
+      }
+    },
+    [keepWelcome],
+  );
 
   const handleOnboardingChange = useCallback((open: boolean) => {
     setOnboardingOpen(open);
@@ -845,7 +884,11 @@ export function ProjectsHub() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0 space-y-2">
               <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-tight md:text-3xl">
-                <FolderKanban className="h-7 w-7 shrink-0 text-primary md:h-8 md:w-8" />
+                {welcome?.avatar ? (
+                  <WelcomeAvatar id={welcome.avatar} className="h-9 w-9 shrink-0" />
+                ) : (
+                  <FolderKanban className="h-7 w-7 shrink-0 text-primary md:h-8 md:w-8" />
+                )}
                 {hero.title}
                 {/* Against the name, since what it reports is which TOME
                     this is. Outside the heading's own weight, so it stays a
@@ -855,6 +898,11 @@ export function ProjectsHub() {
               <p className="max-w-lg text-sm leading-6 text-muted-foreground">
                 {hero.description}
               </p>
+              {welcome?.motto ? (
+                <p className="max-w-lg text-sm italic leading-6 text-foreground/80">
+                  {welcome.motto}
+                </p>
+              ) : null}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {isTomeAdmin && (
@@ -1147,6 +1195,11 @@ export function ProjectsHub() {
         onCreated={() => void load()}
       />
 
+      <WelcomeModal
+        open={welcomeOpen}
+        onFirstTime={startFirstTime}
+        onEnter={enterTome}
+      />
       <OnboardingModal open={onboardingOpen} onOpenChange={handleOnboardingChange} />
     </div>
   );
