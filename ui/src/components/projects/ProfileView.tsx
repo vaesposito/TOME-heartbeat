@@ -71,13 +71,15 @@ export function ProfileView() {
         </div>
       </div>
 
-      <StreakArt className="mt-8 h-28 w-full" />
+      <div data-tour="profile-streak">
+        <StreakArt className="mt-8 h-28 w-full" />
+      </div>
       <p className="mt-3 text-sm">
         You used TOME {STREAK_VISITS} times this week. You&apos;re on a streak.
       </p>
 
       <section className="mt-8">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4" data-tour="profile-medal">
           <MedalArt tier={current.id} className="h-28 w-24 shrink-0" />
           <div>
             <h2 className="text-sm font-semibold">{current.label} medal</h2>

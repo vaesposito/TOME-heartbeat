@@ -115,6 +115,7 @@ export function UserCard({
         <button
           type="button"
           aria-expanded={open}
+          data-tour="page-author"
           onClick={() => setOpen((current) => !current)}
           className="flex w-full items-center gap-2 py-2 text-left"
         >

@@ -101,7 +101,7 @@ export function ContentReactions({ target }: { target: string }) {
   }
 
   return (
-    <div className="border-t border-border px-8 py-3">
+    <div className="border-t border-border px-8 py-3" data-tour="page-reactions">
       <div className="flex flex-wrap gap-2">
         {REACTIONS.map((reaction) => {
           const pressed =

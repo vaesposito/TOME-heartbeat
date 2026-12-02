@@ -84,7 +84,7 @@ export function NotificationReactions({ id }: { id: string }) {
   }
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-1" data-tour="notification-reactions">
       {REACTIONS.map((reaction) => {
         const on = pressed.includes(reaction.id);
         const Icon = reaction.icon;

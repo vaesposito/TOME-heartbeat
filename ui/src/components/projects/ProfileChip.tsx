@@ -39,6 +39,7 @@ export function ProfileChip() {
         <button
           type="button"
           className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background py-0.5 pl-0.5 pr-2.5 text-xs font-medium text-foreground hover:bg-muted"
+          data-tour="profile-look"
           aria-label={name ? `${name}, your look` : "Your look"}
         >
           {profile.avatar ? (

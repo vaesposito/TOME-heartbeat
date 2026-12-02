@@ -112,6 +112,7 @@ export function NotificationActions({
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
+          data-tour="notification-amplify"
           onClick={() => void openAmplify()}
           className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
         >

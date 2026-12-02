@@ -57,7 +57,14 @@ export type TourAnchor =
   | "section-sources"
   | "section-notes"
   | "section-worklogs"
-  | "section-settings";
+  | "section-settings"
+  | "profile-look"
+  | "profile-streak"
+  | "profile-medal"
+  | "notification-reactions"
+  | "notification-amplify"
+  | "page-author"
+  | "page-reactions";
 
 /**
  * What a tour had to look up before it could run.
