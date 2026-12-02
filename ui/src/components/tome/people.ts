@@ -1,3 +1,5 @@
+import type { MedalTier } from "@/components/tome/medals";
+
 /**
  * The people a reader can meet in the prototype.
  *
@@ -18,6 +20,8 @@ export interface Person {
   avatar: string;
   motto: string;
   lastContent: string;
+  /** Where their use of TOME has put them. Absent for someone we only have a name for. */
+  medal?: MedalTier;
   roles: SpaceRole[];
 }
 
@@ -53,6 +57,7 @@ export const PEOPLE: readonly Person[] = [
     avatar: "nibbles",
     motto: "Ship the week in front of you",
     lastContent: "Wrote up the gateway decision",
+    medal: "silver",
     roles: rolesFor("Avery Quinn"),
   },
   {
@@ -61,6 +66,7 @@ export const PEOPLE: readonly Person[] = [
     avatar: "hoot",
     motto: "Make the first run easy",
     lastContent: "Attached the onboarding repository",
+    medal: "gold",
     roles: rolesFor("Sam Okafor"),
   },
   {
@@ -69,6 +75,7 @@ export const PEOPLE: readonly Person[] = [
     avatar: "capy",
     motto: "Write it down while it's true",
     lastContent: "Moved the observability milestone",
+    medal: "silver",
     roles: rolesFor("Priya Raman"),
   },
   {
@@ -77,6 +84,7 @@ export const PEOPLE: readonly Person[] = [
     avatar: "paws",
     motto: "The quiet ones need a name",
     lastContent: "Noted the quiet onboarding project",
+    medal: "bronze",
     roles: rolesFor("Jordan Bell"),
   },
   {
@@ -85,6 +93,7 @@ export const PEOPLE: readonly Person[] = [
     avatar: "bandit",
     motto: "Name an owner before you leave",
     lastContent: "Checked the retention question",
+    medal: "bronze",
     roles: rolesFor("Rowan Imani"),
   },
 ];

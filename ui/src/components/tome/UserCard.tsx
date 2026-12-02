@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
 import { readWelcome, WELCOME_EVENT, type WelcomeProfile } from "@/components/projects/welcome";
+import { medalById } from "@/components/tome/medals";
 import { personByHandle, type Person } from "@/components/tome/people";
 
 /**
@@ -45,6 +46,7 @@ export function UserCard({
   const yours = person.email === YOU && welcome;
   const avatar = yours && welcome.avatar ? welcome.avatar : person.avatar;
   const motto = yours && welcome.motto ? welcome.motto : person.motto;
+  const medal = person.medal ? medalById(person.medal) : null;
   const owners = person.roles.filter((role) => role.role === "Owner");
   const members = person.roles.filter((role) => role.role === "Member");
 
@@ -64,7 +66,14 @@ export function UserCard({
           </span>
         )}
         <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold text-foreground">{person.name}</span>
+          <span className="block truncate text-sm font-semibold text-foreground">
+            {person.name}
+            {medal ? (
+              <span className="ml-1.5 text-xs font-medium text-muted-foreground">
+                <span aria-hidden>{medal.mark}</span> {medal.label}
+              </span>
+            ) : null}
+          </span>
           {motto ? (
             <span className="block truncate text-xs text-muted-foreground">{motto}</span>
           ) : null}

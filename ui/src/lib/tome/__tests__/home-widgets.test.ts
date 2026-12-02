@@ -92,7 +92,7 @@ describe("withHidden and withShown", () => {
     expect(visibleWidgets(after)).toContain("glance");
     // Still behind the card it ships behind, rather than back at the front.
     const order = visibleWidgets(after);
-    expect(order[order.indexOf("glance") - 1]).toBe("about");
+    expect(order[order.indexOf("glance") - 1]).toBe("medal");
   });
 
   it("hiding twice is hiding once", () => {
@@ -183,6 +183,7 @@ describe("kinds", () => {
     const shipped = TOME_HOME_WIDGETS.map((widget) => widget.id);
     expect(shipped).toEqual([
       "about",
+      "medal",
       "glance",
       "attention",
       "team",

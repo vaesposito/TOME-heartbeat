@@ -71,4 +71,23 @@ describe("a notification row", () => {
     expect(screen.getByText(/Your update got 5 impressions/)).toBeInTheDocument();
     expect(screen.getByText("Learn more")).toBeInTheDocument();
   });
+
+  it("keeps the way to Gold with the streak", () => {
+    render(
+      <NotificationFacts
+        notification={{
+          title: "Your streak",
+          message:
+            "Congratulations, you used TOME 3 times this week, you're on a streak! See how to get your status to Gold",
+          created_at: "2026-12-02T10:00:00.000Z",
+          entity_title: "Build pipeline",
+          action: "updated",
+          category: "status_update",
+        }}
+      />,
+    );
+
+    expect(screen.getByText(/you're on a streak!/)).toBeInTheDocument();
+    expect(screen.getByText("See how to get your status to Gold")).toBeInTheDocument();
+  });
 });

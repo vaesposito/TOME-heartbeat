@@ -13,6 +13,7 @@ import {
   type WelcomeProfile,
 } from "@/components/projects/welcome";
 import { portraitFromFile } from "@/components/projects/welcome-photo";
+import { medalById, YOUR_MEDAL } from "@/components/tome/medals";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
@@ -62,6 +63,9 @@ export function ProfileChip() {
             <span className="h-7 w-7 shrink-0 rounded-full bg-muted" />
           )}
           <span className="max-w-[7rem] truncate">{name || "You"}</span>
+          <span aria-label={`${medalById(YOUR_MEDAL).label} medal`} title={`${medalById(YOUR_MEDAL).label} medal`}>
+            {medalById(YOUR_MEDAL).mark}
+          </span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 p-3">

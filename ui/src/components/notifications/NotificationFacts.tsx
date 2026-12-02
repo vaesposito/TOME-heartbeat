@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import {
+  noteCue,
   notificationReading,
   type NotificationReading,
 } from "@/components/notifications/notification-presentation";
@@ -25,19 +26,26 @@ function Fact({
   className?: string;
 }) {
   if (!value) return null;
-  const learn = value.endsWith("Learn more") ? value.slice(0, -"Learn more".length) : null;
+  const cue = noteCue(value);
+  const lead = cue ? value.slice(0, -cue.length) : null;
   return (
     <span className="mt-0.5 flex min-w-0 items-baseline gap-2">
       <span className="w-11 shrink-0 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
         {label}
       </span>
-      <span className={cn("min-w-0 truncate text-xs text-foreground", className)}>
-        {learn === null ? (
+      <span
+        className={cn(
+          "min-w-0 text-xs text-foreground",
+          cue ? "whitespace-normal" : "truncate",
+          className,
+        )}
+      >
+        {lead === null ? (
           value
         ) : (
           <>
-            {learn}
-            <span className="font-medium text-primary underline underline-offset-2">Learn more</span>
+            {lead}
+            <span className="font-medium text-primary underline underline-offset-2">{cue}</span>
           </>
         )}
       </span>

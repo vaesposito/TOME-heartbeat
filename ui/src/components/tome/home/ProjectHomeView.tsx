@@ -27,6 +27,7 @@ import {
   HomeSkeleton,
 } from "@/components/tome/home/HomeCard";
 import { HomeGlance } from "@/components/tome/home/HomeGlance";
+import { HomeMedal } from "@/components/tome/home/HomeMedal";
 import { HomeKpis } from "@/components/tome/home/HomeKpis";
 import { HomeMilestones } from "@/components/tome/home/HomeMilestones";
 import { HomeNotificationList } from "@/components/tome/home/HomeNotificationRow";
@@ -435,6 +436,8 @@ export function ProjectHomeView({
         onOpenRelated={onOpenRelated}
       />
     ),
+
+    medal: <HomeMedal />,
 
     glance: (
       <HomeGlance

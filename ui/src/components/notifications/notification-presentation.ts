@@ -176,9 +176,17 @@ interface ReadableNotification {
 
 const NOTE_MAX = 80;
 
+/** A message kept whole, because the ending is the way into the next screen. */
+export const NOTE_CUES = ["Learn more", "See how to get your status to Gold"] as const;
+
+export function noteCue(value: string): (typeof NOTE_CUES)[number] | null {
+  return NOTE_CUES.find((cue) => value.endsWith(cue)) ?? null;
+}
+
 function messageStart(message: string | undefined, page: string): string {
   const clean = message?.replace(/\s+/g, " ").trim() ?? "";
   if (!clean || clean === page) return "";
+  if (noteCue(clean)) return clean;
   if (clean.length <= NOTE_MAX) return clean;
   return `${clean.slice(0, NOTE_MAX).trimEnd()}…`;
 }
@@ -220,8 +228,8 @@ export function notificationReading(notification: ReadableNotification): Notific
     page,
     happened: kind === "tagged" ? "" : whatHappened(notification),
     // A tag may open with its message. Any other row keeps its message only
-    // when that message is the way into the impressions card.
-    note: kind === "tagged" || note.endsWith("Learn more") ? note : "",
+    // when the ending is the way into the next screen.
+    note: kind === "tagged" || noteCue(note) ? note : "",
   };
 }
 
