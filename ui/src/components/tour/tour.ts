@@ -61,9 +61,13 @@ export type TourAnchor =
   | "profile-look"
   | "profile-streak"
   | "profile-medal"
+  | "profile-role"
+  | "profile-save"
   | "notification-reactions"
   | "notification-amplify"
+  | "home-followers"
   | "page-author"
+  | "page-impressions"
   | "page-reactions";
 
 /**

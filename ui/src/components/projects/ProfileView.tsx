@@ -182,6 +182,7 @@ export function ProfileView() {
           </label>
           <input
             id="profile-role"
+            data-tour="profile-role"
             value={role}
             maxLength={ROLE_MAX}
             onChange={(event) => setRole(event.target.value)}
@@ -200,6 +201,7 @@ export function ProfileView() {
           />
           <button
             type="submit"
+            data-tour="profile-save"
             disabled={!dirty}
             className="mt-4 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50"
           >

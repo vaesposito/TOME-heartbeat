@@ -38,7 +38,10 @@ export function PageImpressions() {
   const lastY = height - (POINTS[POINTS.length - 1] / 56) * height;
 
   return (
-    <section className="mx-8 mt-6 max-w-sm rounded-xl border border-border bg-card p-4 shadow-sm">
+    <section
+      className="mx-8 mt-6 max-w-sm rounded-xl border border-border bg-card p-4 shadow-sm"
+      data-tour="page-impressions"
+    >
       <header className="flex items-center justify-between text-sm">
         <h2 className="font-semibold">Analytics</h2>
         <span className="text-muted-foreground">Views</span>

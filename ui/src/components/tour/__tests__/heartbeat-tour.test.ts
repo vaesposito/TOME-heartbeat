@@ -6,11 +6,15 @@ describe("the heartbeat walkthrough", () => {
       "look",
       "streak",
       "medal",
+      "role",
+      "save",
       "bell",
       "reactions",
       "list",
+      "followers",
       "author",
       "page-reactions",
+      "impressions",
       "worklogs",
     ]);
   });

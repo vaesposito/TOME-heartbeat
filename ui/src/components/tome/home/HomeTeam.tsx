@@ -282,6 +282,7 @@ export function HomeTeam({
                   <>
                     <button
                       type="button"
+                      data-tour="home-followers"
                       aria-expanded={followersOpen}
                       onClick={() => setFollowersOpen((open) => !open)}
                       className={cn(

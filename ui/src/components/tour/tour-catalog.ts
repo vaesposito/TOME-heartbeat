@@ -39,7 +39,7 @@ export const TOURS: readonly Tour[] = [
     id: "heartbeat",
     category: "start",
     name: "Heartbeat",
-    blurb: "The look, the medal, and answering a notification.",
+    blurb: "The look, the role, the medal, and answering a notification.",
     steps: HEARTBEAT_TOUR,
   },
   {

@@ -44,6 +44,22 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
       "Silver is where this prototype signs you in. Gold is the next disc: steward a space, and publish a gist or a standup. The row under it is every tier.",
   },
   {
+    id: "role",
+    anchor: "profile-role",
+    route: () => "/profile",
+    title: "A role follows your name",
+    body:
+      "Write what you do. After you save, it shows beside your name on the overview, on your card, and on your worklog.",
+  },
+  {
+    id: "save",
+    anchor: "profile-save",
+    route: () => "/profile",
+    title: "Nothing is kept until you save",
+    body:
+      "The portrait, the role, and the motto stay on this page until Save. The button waits until one of them has changed.",
+  },
+  {
     id: "bell",
     anchor: "notifications-bell",
     opens: ["notifications-bell"],
@@ -63,9 +79,19 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
     id: "list",
     anchor: "notification-amplify",
     route: () => "/notifications",
-    title: "The list is where you share one",
+    title: "Every notification is on the list",
     body:
-      "All notifications holds every row. Amplify sends it to your pod, or to the people you pick. Kudos stays with you.",
+      "All notifications keeps the whole set, with the same marks as the bell. Come back to one here when the bell has moved on.",
+  },
+  {
+    id: "followers",
+    anchor: "home-followers",
+    opens: ["home-followers"],
+    route: (subject) => (subject.slug ? `/projects/${subject.slug}/tome` : null),
+    unavailable: NO_PROJECT,
+    title: "The count opens into people",
+    body:
+      "On the overview, the line that says who is following is a link. Each person is a portrait, a name, and when they started.",
   },
   {
     id: "author",
@@ -74,7 +100,7 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
     unavailable: NO_PAGE,
     title: "Who wrote it sits under the title",
     body:
-      "Edited by starts closed. Open it for the motto, the medal, and the spaces they hold — each space is a pictured link.",
+      "Edited by starts closed. Open it for the role, the motto, the medal, and the spaces they hold — each space is a pictured link.",
   },
   {
     id: "page-reactions",
@@ -84,6 +110,18 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
     title: "The page takes a reaction too",
     body:
       "Like, insightful, heart, or rocket. Rest on one and it says what it means. They stay in this browser, under the writing.",
+  },
+  {
+    id: "impressions",
+    anchor: "page-impressions",
+    route: (subject) => {
+      const href = page(subject);
+      return href ? `${href}?impressions=1` : null;
+    },
+    unavailable: NO_PAGE,
+    title: "Five impressions, and who they were",
+    body:
+      "Learn more on the notification opens this card. A count, the last few days, and the people who read the update.",
   },
   {
     id: "worklogs",
