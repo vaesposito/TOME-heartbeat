@@ -70,12 +70,11 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
   {
     id: "followers",
     anchor: "home-followers",
-    opens: ["home-followers"],
     route: (subject) => (subject.slug ? `/projects/${subject.slug}/tome` : null),
     unavailable: NO_PROJECT,
-    title: "The count opens into people",
+    title: "The count stays, the names rest on it",
     body:
-      "On the overview, the line that says who is following is a link. Each person is a portrait, a name, and when they started.",
+      "On the overview, how many people are following stays in the team card. Rest on the count and their names appear. The same two counts, following and viewed, sit on every notification.",
   },
   {
     id: "author",
@@ -103,7 +102,7 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
     unavailable: NO_PAGE,
     title: "Five impressions, and who they were",
     body:
-      "5 impressions sits by Dynamic and Edit. It opens the count, the last few days, and the people who read the update.",
+      "5 impressions sits by Dynamic and Edit, and it stays while you edit. Rest on it for the names. It also opens the count and the last few days.",
   },
   {
     id: "worklogs",

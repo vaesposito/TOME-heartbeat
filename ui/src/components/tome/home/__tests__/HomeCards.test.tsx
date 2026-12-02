@@ -385,7 +385,7 @@ describe("HomeTeam", () => {
     expect(screen.getByText("1 person is following")).toBeInTheDocument();
   });
 
-  it("opens who is following from the count", async () => {
+  it("shows who is following when the count is rested on", async () => {
     answer({
       ...roster,
       watchers: 6,
@@ -394,9 +394,8 @@ describe("HomeTeam", () => {
       ],
     });
     render(<HomeTeam slug="example-project" settingsHref="/settings" />);
-    fireEvent.click(await screen.findByRole("button", { name: "6 people are following" }));
+    fireEvent.focus(await screen.findByRole("button", { name: "6 people are following" }));
     expect(screen.getByText("Jordan Bell")).toBeInTheDocument();
-    expect(screen.getByText("Since June")).toBeInTheDocument();
   });
 
   it("reports an unowned space rather than an empty list", async () => {

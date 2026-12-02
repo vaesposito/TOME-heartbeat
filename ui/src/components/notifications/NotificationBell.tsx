@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
 
+import { AudienceCounts } from "@/components/notifications/AudienceCounts";
 import { NotificationActor } from "@/components/notifications/NotificationActor";
 import { NotificationFacts, notificationChrome } from "@/components/notifications/NotificationFacts";
 import { notificationReading } from "@/components/notifications/notification-presentation";
@@ -158,6 +159,7 @@ function NotificationItem({
         <NotificationFacts notification={notification} emphasize={!notification.read} />
       </button>
       <div className="flex flex-wrap items-center gap-1 px-4 pb-3 pl-8" data-tour="notification-reactions">
+        <AudienceCounts />
         <NotificationReactions id={notification.id} />
         <NotificationActions notification={notification} />
       </div>

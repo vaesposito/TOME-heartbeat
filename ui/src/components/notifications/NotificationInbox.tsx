@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { AudienceCounts } from "@/components/notifications/AudienceCounts";
 import { NotificationActions } from "@/components/notifications/NotificationActions";
 import { NotificationActor } from "@/components/notifications/NotificationActor";
 import { NotificationFacts, notificationChrome } from "@/components/notifications/NotificationFacts";
@@ -86,6 +87,7 @@ export function NotificationInbox() {
                 <NotificationFacts notification={notification} emphasize={!notification.read} />
               </button>
               <div className="mt-2 flex flex-wrap items-center gap-1 pl-6" data-tour="notification-reactions">
+                <AudienceCounts />
                 <NotificationReactions id={notification.id} />
                 <NotificationActions notification={notification} />
               </div>

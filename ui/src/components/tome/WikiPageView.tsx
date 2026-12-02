@@ -22,6 +22,8 @@ import {
 import { ContentReactions } from "@/components/tome/ContentReactions";
 import { creditFor } from "@/components/tome/people";
 import { UserCard } from "@/components/tome/UserCard";
+import { VIEWER_NAMES } from "@/components/tome/audience";
+import { NameHover } from "@/components/tome/NameHover";
 import { PageImpressions } from "@/components/tome/PageImpressions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1115,6 +1117,14 @@ export function WikiPageView({
                   page's spaces and its kind are, and it used to sit between
                   Delete and Cancel, splitting the one group in the row whose
                   members really do belong together. */}
+              <NameHover names={VIEWER_NAMES}>
+                <span
+                  tabIndex={0}
+                  className="cursor-default rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                >
+                  5 impressions
+                </span>
+              </NameHover>
               <PageNotifyMenu value={notify} onChange={setNotify} disabled={saving} />
               {/* The three things that end the edit, kept as one cluster at
                   the end of the row so there is one place to look for them. */}
@@ -1172,15 +1182,17 @@ export function WikiPageView({
             </>
           ) : (
             <>
-              <button
-                type="button"
-                data-tour="page-impressions-toggle"
-                aria-pressed={showImpressions}
-                onClick={() => setShowImpressions((open) => !open)}
-                className="rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
-                5 impressions
-              </button>
+              <NameHover names={VIEWER_NAMES}>
+                <button
+                  type="button"
+                  data-tour="page-impressions-toggle"
+                  aria-pressed={showImpressions}
+                  onClick={() => setShowImpressions((open) => !open)}
+                  className="rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  5 impressions
+                </button>
+              </NameHover>
               <ViewOnlyTooltip viewOnly={!canEdit}>
               <button
                 type="button"
