@@ -43,6 +43,9 @@ describe("notification sharing", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Ask owner in Webex/ }));
     expect(screen.getByText("Ask Avery Quinn in Webex")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Kudos/ }));
+    expect(screen.getByRole("button", { name: /Kudos sent/ })).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("button", { name: "Open Webex" }));
     expect(open).toHaveBeenCalledWith("https://web.webex.com/", "_blank", "noopener,noreferrer");
     open.mockRestore();

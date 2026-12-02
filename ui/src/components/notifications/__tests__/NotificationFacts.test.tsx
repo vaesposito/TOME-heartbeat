@@ -22,11 +22,8 @@ describe("a notification row", () => {
       />,
     );
 
-    expect(screen.getByText("Tagged · Build pipeline")).toBeInTheDocument();
-    expect(screen.getByText("Who").compareDocumentPosition(screen.getByText("Page"))).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    expect(screen.getByText("Jordan Bell")).toBeInTheDocument();
+    expect(screen.getByText("What goes into a cache key")).toBeInTheDocument();
+    expect(screen.getByText("Jordan Bell tagged you in Build pipeline")).toBeInTheDocument();
     expect(screen.getByText("Can you take it?")).toBeInTheDocument();
 
     rerender(
@@ -42,15 +39,8 @@ describe("a notification row", () => {
       />,
     );
 
-    expect(screen.getByText("Followed · Build pipeline")).toBeInTheDocument();
-    expect(screen.getByText("Where").compareDocumentPosition(screen.getByText("Page"))).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    expect(screen.getByText("Page").compareDocumentPosition(screen.getByText("What"))).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    expect(screen.getByText("overview.md")).toBeInTheDocument();
-    expect(screen.getByText("Update")).toBeInTheDocument();
+    expect(screen.getByText("Overview was rewritten")).toBeInTheDocument();
+    expect(screen.getByText("Update in Build pipeline")).toBeInTheDocument();
   });
 
   it("keeps Learn more with the impressions sentence", () => {

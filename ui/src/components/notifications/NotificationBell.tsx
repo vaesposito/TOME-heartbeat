@@ -5,10 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
 
-import { NotificationActions } from "@/components/notifications/NotificationActions";
 import { NotificationFacts } from "@/components/notifications/NotificationFacts";
 import { UnreadDot } from "@/components/notifications/UnreadDot";
-import { NOTIFICATION_SETTINGS_HREF } from "@/components/settings/settings-routes";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -153,7 +151,6 @@ function NotificationItem({
 
         <NotificationFacts notification={notification} emphasize={!notification.read} />
       </button>
-      <NotificationActions notification={notification} />
     </li>
   );
 }
@@ -403,9 +400,7 @@ export function NotificationBell({ enabled }: { enabled: boolean }) {
           )}
         </div>
 
-        {/* Settings, not a longer list: the bell is where notifications are
-            read, so the thing left to offer is the decision about which ones
-            arrive. */}
+        {/* The bell is the latest few. Amplify and kudos live on the list. */}
         <div className="flex justify-center border-t px-3 py-2">
           <Button
             type="button"
@@ -414,7 +409,7 @@ export function NotificationBell({ enabled }: { enabled: boolean }) {
             asChild
             onClick={() => setOpen(false)}
           >
-            <Link href={NOTIFICATION_SETTINGS_HREF}>Manage notifications</Link>
+            <Link href="/notifications">All notifications</Link>
           </Button>
         </div>
       </PopoverContent>

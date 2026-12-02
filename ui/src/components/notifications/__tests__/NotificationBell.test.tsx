@@ -198,7 +198,7 @@ it("reads a recovered incident as followed, with what happened", async () => {
   render(<NotificationBell enabled />);
   fireEvent.click(await screen.findByRole("button",{ name: "Notifications" }));
 
-  expect(await screen.findByText("Followed")).toBeInTheDocument();
-  expect(screen.getByText("Chat Runtime recovered")).toBeInTheDocument();
+  expect(await screen.findByText("Chat Runtime recovered")).toBeInTheDocument();
   expect(screen.getByText("Resolved")).toBeInTheDocument();
+  expect(screen.queryByText("Followed")).not.toBeInTheDocument();
 });

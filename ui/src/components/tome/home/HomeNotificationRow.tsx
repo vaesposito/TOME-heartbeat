@@ -13,8 +13,7 @@ import type { TomeSummaryItem } from "@/types/tome-summary";
 /**
  * A notification as a home-page card shows it.
  *
- * The same facts as the bell: tagged, important, or followed, and only the
- * lines that kind carries. The whole row is one link.
+ * The same sentence as the bell. The whole row is one link.
  */
 export function HomeNotificationRow({
   item,

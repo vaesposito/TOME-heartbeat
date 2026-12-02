@@ -188,7 +188,7 @@ describe("HomeNotificationList", () => {
 
   it("says a settled row is resolved rather than dating it", () => {
     list([item({ resolved: true })]);
-    expect(screen.getByText("Resolved")).toBeInTheDocument();
+    expect(screen.getByText(/Resolved/)).toBeInTheDocument();
   });
 
   it("stays in this tab on a space's own page", () => {

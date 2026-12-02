@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { InAppNotificationView } from "@/types/in-app-notification";
 import { cn } from "@/lib/utils";
@@ -9,10 +9,34 @@ import { cn } from "@/lib/utils";
  * What a reader can do with a notification besides open it.
  *
  * Amplify shares it with the pod, either the whole group or the people they
- * pick. Ask owner opens Webex with that person in mind. Neither call leaves
- * this page on its own: sharing is recorded here, and Webex is opened for
- * them to send.
+ * pick. Kudos stays in this browser. Ask owner opens Webex with that person
+ * in mind.
  */
+
+const KUDOS_KEY = "tome.kudos";
+
+function readKudos(id: string): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const raw = window.localStorage.getItem(KUDOS_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) && parsed.includes(id);
+  } catch {
+    return false;
+  }
+}
+
+function writeKudos(id: string) {
+  try {
+    const raw = window.localStorage.getItem(KUDOS_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    const ids = Array.isArray(parsed) ? parsed.filter((entry) => typeof entry === "string") : [];
+    if (!ids.includes(id)) ids.push(id);
+    window.localStorage.setItem(KUDOS_KEY, JSON.stringify(ids.slice(-100)));
+  } catch {
+    // A window that refuses storage still shows the kudos for this visit.
+  }
+}
 
 interface Member {
   name: string;
@@ -36,7 +60,12 @@ export function NotificationActions({
   const [picked, setPicked] = useState<string[]>([]);
   const [shared, setShared] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
+  const [kudos, setKudos] = useState(false);
   const owner = ownerOf(notification);
+
+  useEffect(() => {
+    setKudos(readKudos(notification.id));
+  }, [notification.id]);
 
   async function openAmplify() {
     setPanel((current) => (current === "amplify" ? null : "amplify"));
@@ -79,7 +108,7 @@ export function NotificationActions({
   }
 
   return (
-    <div className="px-4 pb-3">
+    <div className="pt-2">
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
@@ -88,6 +117,18 @@ export function NotificationActions({
         >
           <span aria-hidden>🔄</span>
           Amplify to My Pod
+        </button>
+        <button
+          type="button"
+          aria-pressed={kudos}
+          onClick={() => {
+            writeKudos(notification.id);
+            setKudos(true);
+          }}
+          className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
+        >
+          <span aria-hidden>🙌</span>
+          {kudos ? "Kudos sent" : "Kudos"}
         </button>
         <button
           type="button"
