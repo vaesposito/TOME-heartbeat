@@ -105,6 +105,15 @@ export const PEOPLE: readonly Person[] = [
     medal: "bronze",
     roles: rolesFor("Rowan Imani"),
   },
+  {
+    name: "Casey Lind",
+    email: "casey.lind@example.com",
+    avatar: "bolt",
+    motto: "Read it before you ship it",
+    lastContent: "Followed the pipeline notes",
+    medal: "bronze",
+    roles: rolesFor("Casey Lind"),
+  },
 ];
 
 function known(handle: string): Person | undefined {

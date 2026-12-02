@@ -741,6 +741,14 @@ export const TEAM: Record<string, unknown> = {
   total: 5,
   steward: "Avery Quinn",
   watchers: 6,
+  followers: [
+    { name: "Avery Quinn", email: "avery.quinn@example.com", since: "March" },
+    { name: "Sam Okafor", email: "sam.okafor@example.com", since: "April" },
+    { name: "Priya Raman", email: "priya.raman@example.com", since: "May" },
+    { name: "Jordan Bell", email: "jordan.bell@example.com", since: "June" },
+    { name: "Rowan Imani", email: "rowan.imani@example.com", since: "August" },
+    { name: "Casey Lind", email: "casey.lind@example.com", since: "last week" },
+  ],
 };
 
 export const MEETING_SERIES = [

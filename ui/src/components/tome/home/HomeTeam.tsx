@@ -9,6 +9,7 @@ import {
   HomeSkeleton,
   HomeTextLink,
   homeAction,
+  homeLinkClass,
 } from "@/components/tome/home/HomeCard";
 import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
 import { readWelcome, WELCOME_EVENT } from "@/components/projects/welcome";
@@ -46,6 +47,8 @@ interface Roster {
   total: number;
   steward: string | null;
   watchers: number;
+  /** Who is following, when the roster knows their names. */
+  followers?: { name: string; email?: string; since?: string }[];
 }
 
 const SHOWN = 6;
@@ -141,6 +144,7 @@ export function HomeTeam({
   /** Bumped by Try again, which is the whole of the retry. */
   const [attempt, setAttempt] = React.useState(0);
   const [readerRole, setReaderRole] = React.useState("");
+  const [followersOpen, setFollowersOpen] = React.useState(false);
 
   React.useEffect(() => {
     const load = () => setReaderRole(readWelcome()?.role ?? "");
@@ -271,14 +275,69 @@ export function HomeTeam({
                   : "No data steward assigned"}
               </span>
             </p>
-            <p className="flex items-center gap-1.5">
-              <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">
-                {roster.watchers === 1
-                  ? "1 person is following"
-                  : `${roster.watchers} people are following`}
+            <div className="flex items-start gap-1.5">
+              <Eye className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                {roster.watchers > 0 && (roster.followers?.length ?? 0) > 0 ? (
+                  <>
+                    <button
+                      type="button"
+                      aria-expanded={followersOpen}
+                      onClick={() => setFollowersOpen((open) => !open)}
+                      className={cn(
+                        "truncate border-0 bg-transparent p-0 text-left font-[inherit]",
+                        homeLinkClass,
+                      )}
+                    >
+                      {roster.watchers === 1
+                        ? "1 person is following"
+                        : `${roster.watchers} people are following`}
+                    </button>
+                    {followersOpen ? (
+                      <ul className="mt-2 space-y-1.5">
+                        {roster.followers?.map((follower) => {
+                          const portrait = personByHandle(follower.name)?.avatar;
+                          return (
+                            <li
+                              key={follower.email || follower.name}
+                              className="flex min-w-0 items-center gap-2"
+                            >
+                              {portrait ? (
+                                <WelcomeAvatar id={portrait} className="h-6 w-6 shrink-0" />
+                              ) : (
+                                <span className="h-6 w-6 shrink-0 rounded-full bg-muted" />
+                              )}
+                              <span className="min-w-0 flex-1">
+                                <UserCardButton
+                                  handle={follower.email || follower.name}
+                                  className="block truncate text-left text-xs font-normal text-foreground"
+                                >
+                                  {follower.name}
+                                  {isReader(follower.email || follower.name) && readerRole
+                                    ? ` · ${readerRole}`
+                                    : ""}
+                                </UserCardButton>
+                                {follower.since ? (
+                                  <span className="block text-[10px] text-muted-foreground">
+                                    Since {follower.since}
+                                  </span>
+                                ) : null}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : null}
+                  </>
+                ) : (
+                  <span className="truncate">
+                    {roster.watchers === 1
+                      ? "1 person is following"
+                      : `${roster.watchers} people are following`}
+                  </span>
+                )}
               </span>
-            </p>
+            </div>
           </div>
         ) : undefined
       }
