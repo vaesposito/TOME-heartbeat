@@ -68,11 +68,6 @@ function knownAvatar(id: unknown): string | null {
     : null;
 }
 
-export function avatarName(id: string | null): string {
-  if (id === UPLOAD_AVATAR) return "You";
-  return WELCOME_AVATARS.find((avatar) => avatar.id === id)?.name ?? "";
-}
-
 /** What this browser already chose, or null if the greeting has not been answered. */
 export function readWelcome(): WelcomeProfile | null {
   if (typeof window === "undefined") return null;

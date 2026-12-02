@@ -116,6 +116,10 @@ export const PEOPLE: readonly Person[] = [
   },
 ];
 
+/** The signed-in reader's name. A portrait title never stands in for it. */
+export const READER_NAME =
+  PEOPLE.find((person) => person.email === READER_EMAIL)?.name ?? "You";
+
 function known(handle: string): Person | undefined {
   const key = handle.trim().toLowerCase();
   return PEOPLE.find(

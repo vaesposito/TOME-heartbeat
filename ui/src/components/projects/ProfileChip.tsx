@@ -4,12 +4,8 @@ import Link from "next/link";
 import * as React from "react";
 
 import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
-import {
-  avatarName,
-  readWelcome,
-  WELCOME_EVENT,
-  type WelcomeProfile,
-} from "@/components/projects/welcome";
+import { readWelcome, WELCOME_EVENT, type WelcomeProfile } from "@/components/projects/welcome";
+import { READER_NAME } from "@/components/tome/people";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 /**
@@ -31,8 +27,6 @@ export function ProfileChip() {
 
   if (!profile) return null;
 
-  const name = avatarName(profile.avatar);
-
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -40,7 +34,7 @@ export function ProfileChip() {
           type="button"
           className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background py-0.5 pl-0.5 pr-2.5 text-xs font-medium text-foreground hover:bg-muted"
           data-tour="profile-look"
-          aria-label={name ? `${name}, your look` : "Your look"}
+          aria-label={`${READER_NAME}, your look`}
         >
           {profile.avatar ? (
             <WelcomeAvatar
@@ -51,7 +45,7 @@ export function ProfileChip() {
           ) : (
             <span className="h-7 w-7 shrink-0 rounded-full bg-muted" />
           )}
-          <span className="max-w-[7rem] truncate">{name || "You"}</span>
+          <span className="max-w-[9rem] truncate">{READER_NAME}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 p-3">
@@ -62,7 +56,7 @@ export function ProfileChip() {
             <span className="h-12 w-12 shrink-0 rounded-full bg-muted" />
           )}
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{name || "You"}</p>
+            <p className="truncate text-sm font-medium">{READER_NAME}</p>
             <p className="truncate text-xs text-muted-foreground">
               {profile.motto || "No motto yet"}
             </p>

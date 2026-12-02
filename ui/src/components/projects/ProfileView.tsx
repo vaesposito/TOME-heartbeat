@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 
 import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
 import {
-  avatarName,
   readWelcome,
   saveWelcome,
   UPLOAD_AVATAR,
@@ -22,6 +21,7 @@ import {
   type MedalTier,
 } from "@/components/tome/medals";
 import { MedalArt, StreakArt } from "@/components/tome/marks";
+import { READER_NAME } from "@/components/tome/people";
 import { cn } from "@/lib/utils";
 
 /**
@@ -30,8 +30,6 @@ import { cn } from "@/lib/utils";
  * The header only reminds them of the portrait and the motto. The tier, and
  * the step that would raise it, live here.
  */
-
-const READER = "Avery Quinn";
 
 /** The trail the medals stand on. It is lit only as far as the tier you hold. */
 function MedalPath({ current }: { current: MedalTier }) {
@@ -116,11 +114,9 @@ export function ProfileView() {
     saveWelcome({ avatar, motto, role, photo });
   }
 
-  const name = avatarName(avatar);
-
   return (
     <main className="mx-auto w-full max-w-2xl px-6 py-6">
-      <h1 className="text-xl font-semibold">{READER}</h1>
+      <h1 className="text-xl font-semibold">{READER_NAME}</h1>
       <div className="mt-6 flex items-center gap-4">
         {avatar ? (
           <WelcomeAvatar id={avatar} photo={photo} className="h-20 w-20 shrink-0" />
@@ -128,8 +124,7 @@ export function ProfileView() {
           <span className="h-20 w-20 shrink-0 rounded-2xl bg-muted" />
         )}
         <div className="min-w-0">
-          <p className="text-sm font-medium">{name || "You"}</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {role ? role : "No role yet"}
           </p>
           <p className="mt-0.5 text-sm text-muted-foreground">
