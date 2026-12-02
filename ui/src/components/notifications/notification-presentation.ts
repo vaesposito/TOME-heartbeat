@@ -209,6 +209,7 @@ export function notificationReading(notification: ReadableNotification): Notific
   const kind: NotificationKind = tagged ? "tagged" : important ? "important" : "followed";
   const page = notification.title.trim();
   const where = notification.reference?.trim() ?? "";
+  const note = messageStart(notification.message, page);
   return {
     kind,
     kindLabel: kind === "tagged" ? "Tagged" : kind === "important" ? "Important" : "Followed",
@@ -218,7 +219,9 @@ export function notificationReading(notification: ReadableNotification): Notific
     where: kind === "tagged" || !where || where === page ? "" : where,
     page,
     happened: kind === "tagged" ? "" : whatHappened(notification),
-    note: kind === "tagged" ? messageStart(notification.message, page) : "",
+    // A tag may open with its message. Any other row keeps its message only
+    // when that message is the way into the impressions card.
+    note: kind === "tagged" || note.endsWith("Learn more") ? note : "",
   };
 }
 

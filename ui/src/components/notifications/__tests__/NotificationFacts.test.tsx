@@ -52,4 +52,23 @@ describe("a notification row", () => {
     expect(screen.getByText("overview.md")).toBeInTheDocument();
     expect(screen.getByText("Update")).toBeInTheDocument();
   });
+
+  it("keeps Learn more with the impressions sentence", () => {
+    render(
+      <NotificationFacts
+        notification={{
+          title: "Overview",
+          message: "Your update got 5 impressions. Learn more",
+          created_at: WHEN,
+          reference: "overview.md",
+          entity_title: "Build pipeline",
+          action: "updated",
+          category: "status_update",
+        }}
+      />,
+    );
+
+    expect(screen.getByText(/Your update got 5 impressions/)).toBeInTheDocument();
+    expect(screen.getByText("Learn more")).toBeInTheDocument();
+  });
 });

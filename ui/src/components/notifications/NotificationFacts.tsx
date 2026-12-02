@@ -25,12 +25,22 @@ function Fact({
   className?: string;
 }) {
   if (!value) return null;
+  const learn = value.endsWith("Learn more") ? value.slice(0, -"Learn more".length) : null;
   return (
     <span className="mt-0.5 flex min-w-0 items-baseline gap-2">
       <span className="w-11 shrink-0 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
         {label}
       </span>
-      <span className={cn("min-w-0 truncate text-xs text-foreground", className)}>{value}</span>
+      <span className={cn("min-w-0 truncate text-xs text-foreground", className)}>
+        {learn === null ? (
+          value
+        ) : (
+          <>
+            {learn}
+            <span className="font-medium text-primary underline underline-offset-2">Learn more</span>
+          </>
+        )}
+      </span>
     </span>
   );
 }

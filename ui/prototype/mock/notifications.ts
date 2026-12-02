@@ -29,6 +29,8 @@ interface EventSeed {
   id: string;
   title: string;
   message: string;
+  /** When the row should open somewhere other than the page it names. */
+  href?: string;
   entity: string;
   days: number;
   category: InAppNotificationView["category"];
@@ -44,6 +46,18 @@ interface EventSeed {
 }
 
 const EVENTS: EventSeed[] = [
+  {
+    id: "ev-impressions",
+    title: "Overview",
+    message: "Your update got 5 impressions. Learn more",
+    href: "/projects/build-pipeline/tome/wiki/overview.md?impressions=1",
+    entity: "build-pipeline",
+    days: 0.02,
+    category: "status_update",
+    action: "updated",
+    reference: "overview.md",
+    actor: "TOME",
+  },
   {
     id: "ev-mention",
     title: "Jordan Bell tagged you on What goes into a cache key",
@@ -211,11 +225,12 @@ function view(seed: EventSeed): InAppNotificationView {
     id: seed.id,
     title: seed.title,
     message: seed.message,
-    href: space
-      ? seed.reference
-        ? `/projects/${space.slug}/tome/wiki/${seed.reference}`
-        : `/projects/${space.slug}/tome`
-      : undefined,
+    href: seed.href
+      ?? (space
+        ? seed.reference
+          ? `/projects/${space.slug}/tome/wiki/${seed.reference}`
+          : `/projects/${space.slug}/tome`
+        : undefined),
     severity: seed.severity ?? "info",
     category: seed.category,
     action: seed.action ?? "updated",

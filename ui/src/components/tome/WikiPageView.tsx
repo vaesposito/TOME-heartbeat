@@ -19,6 +19,7 @@ import {
   RichCodeEditor,
   type ReactCodeMirrorRef,
 } from "@/components/skills/workspace/RichCodeEditor";
+import { PageImpressions } from "@/components/tome/PageImpressions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -269,6 +270,7 @@ export function WikiPageView({
   onAutoStartEditing,
 }: Props) {
   const [isEditing, setIsEditing] = useState(false);
+  const [showImpressions, setShowImpressions] = useState(false);
   const [renamingTitle, setRenamingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState("");
   const [editorMode, setEditorMode] = useState<MarkdownDocumentEditorMode>("rich");
@@ -301,6 +303,13 @@ export function WikiPageView({
   const editorRef = useRef<CrepeEditorHandle>(null);
   const sourceEditorRef = useRef<ReactCodeMirrorRef | null>(null);
   const previewMode = editorMode === "preview";
+
+  // The impressions card is opened from a notification, which arrives with
+  // the query rather than as part of the page itself.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setShowImpressions(params.get("impressions") === "1");
+  }, [path]);
 
   // The page's live history — fetched once per page, and read into the header
   // line that says who last wrote it and what kind of writing it was. Drafts
@@ -1305,7 +1314,9 @@ export function WikiPageView({
                 enableTomeColumns
               />
             ) : !isEditing ? (
-              <MarkdownRenderer
+              <>
+                {showImpressions ? <PageImpressions /> : null}
+                <MarkdownRenderer
                 content={body}
                 variant="final"
                 className="tome-document-preview px-8 py-6"
@@ -1316,6 +1327,7 @@ export function WikiPageView({
                 enableMermaid
                 enableTomeColumns
               />
+              </>
             ) : (
               <CrepeEditor
                 key={`${slug}-${path}-${editorEpoch}`}
