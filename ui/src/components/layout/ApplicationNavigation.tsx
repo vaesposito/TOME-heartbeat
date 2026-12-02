@@ -103,7 +103,9 @@ function activeAreaForPath(
     .filter((item) => pathname === item.href || pathname?.startsWith(`${item.href}/`))
     .sort((a, b) => b.href.length - a.href.length)[0];
   if (activePinnedApp) return activePinnedApp.key;
-  if (pathname?.startsWith("/projects")) return "projects";
+  // The profile is reached from TOME. Counting it as that area keeps the
+  // TOME section open instead of folding it when the page changes.
+  if (pathname?.startsWith("/projects") || pathname?.startsWith("/profile")) return "projects";
   if (pathname?.startsWith("/apps")) return "apps";
   if (pathname?.startsWith("/dynamic-agents")) return "dynamic-agents";
   if (pathname?.startsWith("/autonomous")) return "autonomous";
