@@ -13,7 +13,14 @@
 
 import type { PageTreeNode } from "@/types/tome";
 
-export type SourceId = "github" | "jira" | "confluence" | "sharepoint" | "webex";
+export type SourceId =
+  | "github"
+  | "jira"
+  | "confluence"
+  | "sharepoint"
+  | "webex"
+  | "webhook"
+  | "api";
 
 export interface TomeSource {
   id: SourceId;
@@ -73,8 +80,36 @@ export const TOME_SOURCES: readonly TomeSource[] = [
   },
 ] as const;
 
+/**
+ * Sources a space can add for itself, under the systems it already knows.
+ *
+ * A webhook is an address something else posts to. An API is an endpoint
+ * this space calls. Neither is one of the named systems above.
+ */
+export const CUSTOM_SOURCES: readonly TomeSource[] = [
+  {
+    id: "webhook",
+    name: "Webhook",
+    provider: "webhook",
+    blurb: "An address something else posts events to. Each event becomes a page.",
+  },
+  {
+    id: "api",
+    name: "API",
+    provider: "api",
+    blurb: "An endpoint this space calls, and reads what comes back.",
+  },
+] as const;
+
+export function isCustomSource(id: string): boolean {
+  return CUSTOM_SOURCES.some((source) => source.id === id);
+}
+
 export function sourceById(id: string): TomeSource | undefined {
-  return TOME_SOURCES.find((source) => source.id === id);
+  return (
+    TOME_SOURCES.find((source) => source.id === id) ??
+    CUSTOM_SOURCES.find((source) => source.id === id)
+  );
 }
 
 /** A system and the mirrored pages that arrived from it. */

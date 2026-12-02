@@ -1,4 +1,4 @@
-import { TOME_SOURCES, groupBySource, sourceById } from "@/lib/tome/sources";
+import { CUSTOM_SOURCES, TOME_SOURCES, groupBySource, sourceById } from "@/lib/tome/sources";
 import type { PageTreeNode } from "@/types/tome";
 
 function node(path: string, children: PageTreeNode[] = []): PageTreeNode {
@@ -25,6 +25,13 @@ describe("sources", () => {
       "sharepoint",
       "webex",
     ]);
+  });
+
+  it("offers a webhook and an API apart from the named systems", () => {
+    expect(CUSTOM_SOURCES.map((source) => source.id)).toEqual(["webhook", "api"]);
+    expect(sourceById("webhook")?.name).toBe("Webhook");
+    expect(sourceById("api")?.name).toBe("API");
+    expect(TOME_SOURCES.map((source) => source.id)).not.toContain("webhook");
   });
 
   it("marks the ones nothing in this build talks to", () => {

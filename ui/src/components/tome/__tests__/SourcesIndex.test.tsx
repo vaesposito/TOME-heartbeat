@@ -76,4 +76,20 @@ describe("SourcesIndex", () => {
 
     expect(opened).toEqual(["confluence"]);
   });
+
+  it("offers a webhook and an API under Custom", () => {
+    const opened: string[] = [];
+    render(
+      <SourcesIndex
+        sources={groupBySource(MIRRORED)}
+        onOpenSource={(id) => opened.push(id)}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Custom" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Webhook/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^API/ }));
+
+    expect(opened).toEqual(["webhook", "api"]);
+  });
 });

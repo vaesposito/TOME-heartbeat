@@ -81,7 +81,7 @@ import { WorklogsPanel } from "@/components/tome/WorklogsPanel";
 import { GistView } from "@/components/tome/GistView";
 import { GlossaryView } from "@/components/tome/GlossaryView";
 import { PanelShell } from "@/components/tome/PanelHeader";
-import { SourcesIndex } from "@/components/tome/SourcesIndex";
+import { CustomSourcePanel, SourceMark, SourcesIndex } from "@/components/tome/SourcesIndex";
 import { TomeEmpty } from "@/components/tome/TomeEmpty";
 import {
   NavCount,
@@ -97,7 +97,7 @@ import {
 import { TreeIndex } from "@/components/tome/TreeIndex";
 import { ProjectSettingsPanel } from "@/components/tome/ProjectSettingsPanel";
 import { ProviderLogo } from "@/components/credentials/provider-logo";
-import { groupBySource, sourceById } from "@/lib/tome/sources";
+import { CUSTOM_SOURCES, groupBySource, isCustomSource, sourceById } from "@/lib/tome/sources";
 import { isReferencePath, splitWikiTree } from "@/lib/tome/wiki-tree-split";
 import { usePersistentDisclosure } from "@/lib/tome/use-persistent-disclosure";
 import { useFeatureFlagStore } from "@/store/feature-flag-store";
@@ -2782,6 +2782,26 @@ export function TomeWiki({ slug }: { slug: string }) {
                           </NavSection>
                         );
                       })}
+                      <p className="px-2 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                        Custom
+                      </p>
+                      {CUSTOM_SOURCES.map((source) => (
+                        <NavItem
+                          key={source.id}
+                          icon={
+                            <SourceMark
+                              source={source}
+                              className="h-4 w-4 shrink-0 text-muted-foreground"
+                            />
+                          }
+                          label={source.name}
+                          active={view.kind === "source" && view.id === source.id}
+                          onClick={() => navigate({ kind: "source", id: source.id })}
+                          tipTitle={source.name}
+                          tipDescription={source.blurb}
+                          reserveCaret
+                        />
+                      ))}
                     </NavSection>
 
                     <NavItem
@@ -3485,6 +3505,10 @@ export function TomeWiki({ slug }: { slug: string }) {
             ) : view.kind === "source" ? (
               <div className="min-h-0 min-w-0 flex-1">
                 {(() => {
+                  const custom = CUSTOM_SOURCES.find((candidate) => candidate.id === view.id);
+                  if (custom && isCustomSource(view.id)) {
+                    return <CustomSourcePanel source={custom} slug={slug} />;
+                  }
                   const entry =
                     sources.find((candidate) => candidate.source.id === view.id)
                       ?? sources[0];
