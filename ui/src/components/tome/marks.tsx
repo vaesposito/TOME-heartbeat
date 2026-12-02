@@ -119,7 +119,10 @@ function Glass({ uid }: { uid: string }) {
   );
 }
 
-/** Six portraits in the cube's glass, each a different object. */
+/**
+ * Six legends in the cube's glass. A wyrm, an energy blade, a cowl, a sword
+ * in stone, a starship, and a ring you could step through.
+ */
 function Portrait({ id, uid }: { id: string; uid: string }) {
   const left = `url(#${uid}-left)`;
   const right = `url(#${uid}-right)`;
@@ -129,82 +132,75 @@ function Portrait({ id, uid }: { id: string; uid: string }) {
     case "rune":
       return (
         <>
-          <path d="M40 8 V16" stroke="#F8FBFF" strokeOpacity="0.7" strokeWidth="1.2" />
-          <polygon points="30,16 50,16 47,22 33,22" fill={top} />
-          <polygon points="28,24 40,22 40,58 24,52" fill={left} />
-          <polygon points="40,22 52,24 56,52 40,58" fill={right} />
-          <ellipse cx="40" cy="40" rx="4" ry="8" fill="#F6D7A8" filter={glow} />
-          <rect x="30" y="56" width="20" height="4" rx="1" fill={top} />
+          <polygon points="8,46 20,14 28,30 18,20 34,36 30,54" fill={left} />
+          <polygon points="16,64 32,46 48,42 46,70 20,74" fill={right} />
+          <polygon points="38,34 74,44 66,58 40,56" fill={top} />
+          <polygon points="46,56 70,54 64,66 44,62" fill={right} />
+          <polygon points="48,54 68,52 64,56 48,57" fill="#07090E" />
+          <polygon points="40,34 34,12 50,32" fill="#F8FBFF" fillOpacity="0.9" />
+          <polygon points="46,36 44,20 56,34" fill={left} />
+          <circle cx="58" cy="46" r="2.6" fill="#07090E" />
+          <circle cx="58.8" cy="45.4" r="1.2" fill="#F6D7A8" filter={glow} />
         </>
       );
     case "comet":
       return (
         <>
-          <ellipse
-            cx="40"
-            cy="42"
-            rx="30"
-            ry="10"
-            fill="none"
-            stroke="#F6D7A8"
-            strokeOpacity="0.8"
-            strokeWidth="1.2"
-            transform="rotate(-16 40 42)"
-          />
-          <circle cx="40" cy="42" r="15" fill={left} />
-          <path d="M40 27 A15 15 0 0 1 40 57 A10 15 0 0 0 40 27 Z" fill={right} />
-          <circle cx="64" cy="30" r="2.4" fill="#FFF7E8" filter={glow} />
+          <rect x="36" y="8" width="8" height="42" rx="4" fill="#EAF4FF" filter={glow} />
+          <rect x="38" y="10" width="4" height="38" rx="2" fill="#7EB6FF" />
+          <rect x="24" y="48" width="32" height="5" rx="1.5" fill={top} />
+          <rect x="34" y="53" width="12" height="14" rx="1.5" fill={left} />
+          <rect x="33" y="67" width="14" height="5" rx="1.5" fill={right} />
+          <circle cx="40" cy="62" r="1.6" fill="#F6D7A8" filter={glow} />
         </>
       );
     case "visor":
       return (
         <>
-          <polygon points="16,30 28,26 30,66 14,66" fill={left} />
-          <polygon points="52,26 64,30 66,66 50,66" fill={right} />
-          <path d="M28 28 Q40 6 52 28" fill="none" stroke="#F8FBFF" strokeWidth="2" />
-          <rect x="34" y="34" width="12" height="32" rx="2" fill="#F6D7A8" filter={glow} />
+          <polygon points="40,24 14,34 18,72 40,62" fill={left} />
+          <polygon points="40,24 66,34 62,72 40,62" fill={right} />
+          <ellipse cx="40" cy="34" rx="16" ry="16" fill={top} />
+          <path d="M26 32 Q40 24 54 32 L54 36 Q40 30 26 36 Z" fill="#07090E" />
+          <rect x="28" y="36" width="8" height="3.5" rx="1" fill="#F6D7A8" filter={glow} />
+          <rect x="44" y="36" width="8" height="3.5" rx="1" fill="#F6D7A8" filter={glow} />
+          <polygon points="40,48 46,54 40,60 34,54" fill="#F6D7A8" filter={glow} />
         </>
       );
     case "helm":
       return (
         <>
-          <polygon points="40,8 40,72 24,34" fill={left} />
-          <polygon points="40,8 56,34 40,72" fill={right} />
-          <polyline
-            points="24,34 40,8 56,34 40,72 24,34"
-            fill="none"
-            stroke="#F8FBFF"
-            strokeOpacity="0.55"
-            strokeWidth="0.8"
-          />
-          <rect x="38" y="28" width="4" height="28" rx="1" fill="#F6D7A8" filter={glow} />
+          <polygon points="26,62 40,56 54,62 50,74 30,74" fill={left} />
+          <polygon points="40,56 54,62 50,74 40,70" fill={right} />
+          <rect x="37" y="52" width="6" height="8" rx="1" fill={left} />
+          <polygon points="40,8 45,46 40,48 35,46" fill={top} />
+          <rect x="38.5" y="16" width="3" height="26" rx="0.6" fill="#F6D7A8" filter={glow} />
+          <polygon points="22,44 58,44 56,52 24,52" fill={right} />
+          <circle cx="40" cy="48" r="2.2" fill="#F6D7A8" filter={glow} />
         </>
       );
     case "quark":
       return (
         <>
-          <ellipse
-            cx="40"
-            cy="42"
-            rx="28"
-            ry="11"
-            fill="none"
-            stroke="#C4B5FD"
-            strokeWidth="1.3"
-            transform="rotate(-22 40 42)"
-          />
-          <circle cx="40" cy="42" r="11" fill={left} />
-          <circle cx="46" cy="38" r="5" fill={right} />
-          <circle cx="62" cy="28" r="2.6" fill="#F6D7A8" filter={glow} />
+          <rect x="12" y="46" width="20" height="6" rx="3" fill={left} />
+          <rect x="48" y="46" width="20" height="6" rx="3" fill={right} />
+          <circle cx="14" cy="49" r="2.2" fill="#F6D7A8" filter={glow} />
+          <circle cx="66" cy="49" r="2.2" fill="#F6D7A8" filter={glow} />
+          <polygon points="26,46 36,34 38,34 30,50" fill={left} />
+          <polygon points="54,46 44,34 42,34 50,50" fill={right} />
+          <ellipse cx="40" cy="32" rx="18" ry="8" fill={top} />
+          <ellipse cx="40" cy="32" rx="7" ry="3" fill={left} />
+          <polygon points="34,38 46,38 44,48 36,48" fill={left} />
+          <circle cx="40" cy="42" r="2" fill="#F6D7A8" filter={glow} />
         </>
       );
     case "bolt":
       return (
         <>
-          <rect x="38" y="12" width="4" height="40" rx="2" fill="#FDE047" filter={glow} />
-          <ellipse cx="40" cy="36" rx="8" ry="3" fill={top} />
-          <ellipse cx="40" cy="46" rx="13" ry="4" fill={left} />
-          <ellipse cx="40" cy="56" rx="18" ry="5" fill={right} />
+          <ellipse cx="40" cy="66" rx="14" ry="3" fill="#F8FBFF" fillOpacity="0.16" />
+          <ellipse cx="40" cy="38" rx="18" ry="26" fill="none" stroke="#F8FBFF" strokeWidth="3.5" />
+          <ellipse cx="40" cy="38" rx="12" ry="19" fill={left} />
+          <ellipse cx="40" cy="38" rx="6" ry="11" fill="#F6D7A8" filter={glow} />
+          <rect x="28" y="62" width="24" height="3" rx="1" fill={right} />
         </>
       );
     default:

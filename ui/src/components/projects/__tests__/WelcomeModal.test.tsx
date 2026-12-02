@@ -43,7 +43,7 @@ describe("the welcome", () => {
     const onFirstTime = jest.fn();
     render(<WelcomeModal open onFirstTime={onFirstTime} onEnter={jest.fn()} />);
 
-    await user.click(screen.getByRole("button", { name: "Lantern" }));
+    await user.click(screen.getByRole("button", { name: "Wyrm" }));
     await user.type(screen.getByLabelText("Motto"), "Keep the week short");
     await user.click(screen.getByRole("button", { name: "1st time flow" }));
 
