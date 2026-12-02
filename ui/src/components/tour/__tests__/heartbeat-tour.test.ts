@@ -7,7 +7,6 @@ describe("the heartbeat walkthrough", () => {
       "streak",
       "medal",
       "role",
-      "save",
       "reactions",
       "followers",
       "author",

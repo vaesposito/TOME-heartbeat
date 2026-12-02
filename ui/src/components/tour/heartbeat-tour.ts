@@ -52,14 +52,6 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
       "Write what you do. After you save, it shows beside your name on the overview, on your card, and on your worklog.",
   },
   {
-    id: "save",
-    anchor: "profile-save",
-    route: () => "/profile",
-    title: "Nothing is kept until you save",
-    body:
-      "The portrait, the role, and the motto stay on this page until Save. The button waits until one of them has changed.",
-  },
-  {
     id: "reactions",
     anchor: "notification-reactions",
     opens: ["notifications-bell"],
