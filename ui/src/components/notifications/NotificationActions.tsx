@@ -1,8 +1,10 @@
 "use client";
 
+import { HeartHandshake, MessageSquare, Repeat } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import type { InAppNotificationView } from "@/types/in-app-notification";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 /**
@@ -108,40 +110,69 @@ export function NotificationActions({
   }
 
   return (
-    <div className="pt-2">
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          data-tour="notification-amplify"
-          onClick={() => void openAmplify()}
-          className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
-        >
-          <span aria-hidden>🔄</span>
-          Amplify to My Pod
-        </button>
-        <button
-          type="button"
-          aria-pressed={kudos}
-          onClick={() => {
-            writeKudos(notification.id);
-            setKudos(true);
-          }}
-          className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
-        >
-          <span aria-hidden>🙌</span>
-          {kudos ? "Kudos sent" : "Kudos"}
-        </button>
-        <button
-          type="button"
-          onClick={() => setPanel((current) => (current === "webex" ? null : "webex"))}
-          className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
-        >
-          Ask owner in Webex
-        </button>
-      </div>
-      {shared ? <p className="mt-2 text-xs text-foreground/80">{shared}</p> : null}
+    <>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            data-tour="notification-amplify"
+            aria-label="Amplify to My Pod. Share this with your pod, or with the people you pick."
+            onClick={() => void openAmplify()}
+            className={cn(
+              "inline-flex h-7 w-7 items-center justify-center rounded-full border border-border",
+              panel === "amplify" || shared
+                ? "border-primary/40 bg-primary/10 text-primary"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <Repeat className="h-3.5 w-3.5" aria-hidden />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">Amplify to My Pod. Share it with the people you pick.</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            aria-pressed={kudos}
+            aria-label={kudos ? "Kudos sent. This was well done." : "Kudos. This was well done."}
+            onClick={() => {
+              writeKudos(notification.id);
+              setKudos(true);
+            }}
+            className={cn(
+              "inline-flex h-7 w-7 items-center justify-center rounded-full border border-border",
+              kudos
+                ? "border-primary/40 bg-primary/10 text-primary"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <HeartHandshake className="h-3.5 w-3.5" aria-hidden />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">Kudos. This was well done.</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            aria-label="Ask owner in Webex. Open a chat with the owner."
+            onClick={() => setPanel((current) => (current === "webex" ? null : "webex"))}
+            className={cn(
+              "inline-flex h-7 w-7 items-center justify-center rounded-full border border-border",
+              panel === "webex"
+                ? "border-primary/40 bg-primary/10 text-primary"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <MessageSquare className="h-3.5 w-3.5" aria-hidden />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom">Ask the owner in Webex.</TooltipContent>
+      </Tooltip>
+      {shared ? <p className="basis-full text-xs text-foreground/80">{shared}</p> : null}
       {panel === "amplify" ? (
-        <div className="mt-2 space-y-2 rounded-lg border border-border p-2">
+        <div className="mt-1 basis-full space-y-2 rounded-lg border border-border p-2">
           <p className="text-xs font-medium">Share with</p>
           <label className="flex items-center gap-2 text-xs">
             <input
@@ -203,7 +234,7 @@ export function NotificationActions({
         </div>
       ) : null}
       {panel === "webex" ? (
-        <div className="mt-2 space-y-2 rounded-lg border border-border p-2">
+        <div className="mt-1 basis-full space-y-2 rounded-lg border border-border p-2">
           <p className="text-xs font-medium">Ask {owner} in Webex</p>
           <textarea
             value={question}
@@ -225,6 +256,6 @@ export function NotificationActions({
           </p>
         </div>
       ) : null}
-    </div>
+    </>
   );
 }

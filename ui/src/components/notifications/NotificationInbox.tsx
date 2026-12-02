@@ -75,10 +75,10 @@ export function NotificationInbox() {
                 <UnreadDot unread={!notification.read} className="mt-[0.4375rem]" />
                 <NotificationFacts notification={notification} emphasize={!notification.read} />
               </button>
-              <div className="mt-2 pl-6">
+              <div className="mt-2 flex flex-wrap items-center gap-1 pl-6" data-tour="notification-reactions">
                 <NotificationReactions id={notification.id} />
+                <NotificationActions notification={notification} />
               </div>
-              <NotificationActions notification={notification} />
             </li>
           ))}
         </ul>

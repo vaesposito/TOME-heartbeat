@@ -57,7 +57,7 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
     opens: ["notifications-bell"],
     title: "Answer it without leaving",
     body:
-      "A like means you agree. A heart means it mattered. A rocket means it should travel. Rest on one and it says so.",
+      "A like means you agree. A heart means it mattered. A rocket means it should travel. Amplify shares it with your pod, Kudos says it was well done, and Ask owner opens Webex.",
   },
   {
     id: "list",

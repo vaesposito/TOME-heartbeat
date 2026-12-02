@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import React from "react";
 
 import { NotificationFacts } from "@/components/notifications/NotificationFacts";
+import { NotificationActions } from "@/components/notifications/NotificationActions";
 import { NotificationReactions } from "@/components/notifications/NotificationReactions";
 import { UnreadDot } from "@/components/notifications/UnreadDot";
 import { Button } from "@/components/ui/button";
@@ -152,8 +153,9 @@ function NotificationItem({
 
         <NotificationFacts notification={notification} emphasize={!notification.read} />
       </button>
-      <div className="px-4 pb-3 pl-8">
+      <div className="flex flex-wrap items-center gap-1 px-4 pb-3 pl-8" data-tour="notification-reactions">
         <NotificationReactions id={notification.id} />
+        <NotificationActions notification={notification} />
       </div>
     </li>
   );
