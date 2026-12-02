@@ -43,10 +43,10 @@ const SPACES: { slug: string; space: string; owner: string }[] = [
 ];
 
 function rolesFor(name: string): SpaceRole[] {
-  return SPACES.map((space) => ({
+  return SPACES.filter((space) => space.owner === name).map((space) => ({
     space: space.space,
     slug: space.slug,
-    role: space.owner === name ? "Owner" : "Member",
+    role: "Owner" as const,
   }));
 }
 

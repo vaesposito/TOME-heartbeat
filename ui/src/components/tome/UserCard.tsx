@@ -46,12 +46,8 @@ function SpaceLink({ role }: { role: SpaceRole }) {
   return (
     <Link
       href={`/projects/${role.slug}/tome`}
-      className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card py-0.5 pl-1 pr-2.5 text-xs text-foreground shadow-sm hover:border-primary/50"
+      className="inline-flex items-center rounded-full border border-border bg-card px-2.5 py-0.5 text-xs text-foreground hover:border-primary/50"
     >
-      <span
-        aria-hidden
-        className="h-4 w-4 rounded-md bg-gradient-to-br from-sky-400 via-slate-900 to-amber-500"
-      />
       {role.space}
     </Link>
   );
@@ -111,10 +107,7 @@ export function UserCard({
     <div className="pt-2">
       {motto ? <p className="text-xs text-muted-foreground">{motto}</p> : null}
       {person.lastContent ? (
-        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-2 py-1 text-xs">
-          <span aria-hidden className="h-3.5 w-3.5 rounded-sm bg-gradient-to-br from-amber-200 to-amber-700" />
-          {person.lastContent}
-        </p>
+        <p className="mt-2 text-xs text-foreground">{person.lastContent}</p>
       ) : null}
       <RoleLinks title="Owner" roles={owners} />
       <RoleLinks title="Member" roles={members} />

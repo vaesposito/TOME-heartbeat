@@ -100,7 +100,7 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
     unavailable: NO_PAGE,
     title: "Who wrote it sits under the title",
     body:
-      "Edited by starts closed. Open it for the role, the motto, the medal, and the spaces they hold — each space is a pictured link.",
+      "Edited by starts closed. Open it for the role, the motto, the medal, and the spaces they hold. Each space is a link.",
   },
   {
     id: "page-reactions",
