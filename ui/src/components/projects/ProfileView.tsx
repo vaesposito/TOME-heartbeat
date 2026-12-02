@@ -14,7 +14,13 @@ import {
   type WelcomeProfile,
 } from "@/components/projects/welcome";
 import { portraitFromFile } from "@/components/projects/welcome-photo";
-import { MEDALS, STREAK_VISITS, YOUR_MEDAL, medalById } from "@/components/tome/medals";
+import {
+  MEDALS,
+  STREAK_VISITS,
+  YOUR_MEDAL,
+  medalById,
+  type MedalTier,
+} from "@/components/tome/medals";
 import { MedalArt, StreakArt } from "@/components/tome/marks";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +32,54 @@ import { cn } from "@/lib/utils";
  */
 
 const READER = "Avery Quinn";
+
+/** The trail the medals stand on. It is lit only as far as the tier you hold. */
+function MedalPath({ current }: { current: MedalTier }) {
+  const hereIndex = Math.max(
+    0,
+    MEDALS.findIndex((medal) => medal.id === current),
+  );
+  const traveled = (hereIndex / (MEDALS.length - 1)) * 100;
+
+  return (
+    <div className="relative mt-6">
+      <div
+        className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-[2.05rem] h-0 -translate-y-1/2"
+        aria-hidden="true"
+      >
+        <div className="absolute inset-x-0 top-0 border-t border-dashed border-muted-foreground/40" />
+        <div
+          className="absolute left-0 top-0 h-[3px] -translate-y-1/2 rounded-full bg-[#F6D7A2] shadow-[0_0_12px_#F6D7A2]"
+          style={{ width: `${traveled}%` }}
+        />
+      </div>
+      <ol className="grid grid-cols-4">
+        {MEDALS.map((medal, index) => {
+          const here = medal.id === current;
+          return (
+            <li key={medal.id} className="flex flex-col items-center">
+              <span className="relative z-10 bg-card px-1">
+                <MedalArt
+                  tier={medal.id}
+                  className={cn("h-14 w-12", index > hereIndex && "opacity-40")}
+                />
+              </span>
+              <span
+                className={cn(
+                  "mt-2 px-1 text-center text-[11px] leading-snug",
+                  here ? "font-medium text-foreground" : "text-muted-foreground",
+                )}
+              >
+                {medal.label}
+                {here ? " · you are here" : ` · ${medal.persona}`}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
 
 export function ProfileView() {
   const [profile, setProfile] = useState<WelcomeProfile | null>(null);
@@ -84,38 +138,27 @@ export function ProfileView() {
         </div>
       </div>
 
-      <div data-tour="profile-streak">
-        <StreakArt className="mt-8 h-28 w-full" />
-      </div>
-      <p className="mt-3 text-sm">
-        You used TOME {STREAK_VISITS} times this week. You&apos;re on a streak.
-      </p>
-
-      <section className="mt-8">
-        <div className="flex items-center gap-4" data-tour="profile-medal">
-          <MedalArt tier={current.id} className="h-28 w-24 shrink-0" />
-          <div>
-            <h2 className="text-sm font-semibold">{current.label} medal</h2>
-            <p className="mt-2 text-sm">
-              <span className="font-medium">To reach {gold.label} </span>
-              <span className="text-muted-foreground">{gold.behavior}.</span>
-            </p>
-          </div>
+      <section className="mt-8 rounded-xl border border-border bg-card p-4">
+        <div data-tour="profile-streak">
+          <StreakArt className="h-28 w-full" />
         </div>
-        <ul className="mt-4 space-y-2">
-          {MEDALS.map((medal) => {
-            const here = medal.id === current.id;
-            return (
-              <li key={medal.id} className="flex items-center gap-3">
-                <MedalArt tier={medal.id} className="h-10 w-8 shrink-0" />
-                <span className={here ? "text-sm font-medium" : "text-xs text-muted-foreground"}>
-                  {medal.label}
-                  {here ? " · you are here" : ` · ${medal.persona}`}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <p className="mt-3 text-sm">
+          You used TOME {STREAK_VISITS} times this week. You&apos;re on a streak.
+        </p>
+
+        <div className="mt-6" data-tour="profile-medal">
+          <div className="flex items-center gap-4">
+            <MedalArt tier={current.id} className="h-28 w-24 shrink-0" />
+            <div>
+              <h2 className="text-sm font-semibold">{current.label} medal</h2>
+              <p className="mt-2 text-sm">
+                <span className="font-medium">To reach {gold.label} </span>
+                <span className="text-muted-foreground">{gold.behavior}.</span>
+              </p>
+            </div>
+          </div>
+          <MedalPath current={current.id} />
+        </div>
       </section>
 
       <section className="mt-8">

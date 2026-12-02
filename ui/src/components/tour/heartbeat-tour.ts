@@ -41,7 +41,7 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
     route: () => "/profile",
     title: "The medal is yours",
     body:
-      "Silver is where this prototype signs you in. Gold is the next disc: steward a space, and publish a gist or a standup. The row under it is every tier.",
+      "Silver is where this prototype signs you in. Gold is the next disc: steward a space, and publish a gist or a standup. A path runs behind the four medals and stops where you are.",
   },
   {
     id: "role",
