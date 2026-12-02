@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { NotificationActions } from "@/components/notifications/NotificationActions";
 import { NotificationFacts } from "@/components/notifications/NotificationFacts";
+import { NotificationReactions } from "@/components/notifications/NotificationReactions";
 import { UnreadDot } from "@/components/notifications/UnreadDot";
 import type { InAppNotificationView } from "@/types/in-app-notification";
 
@@ -74,6 +75,9 @@ export function NotificationInbox() {
                 <UnreadDot unread={!notification.read} className="mt-[0.4375rem]" />
                 <NotificationFacts notification={notification} emphasize={!notification.read} />
               </button>
+              <div className="mt-2 pl-6">
+                <NotificationReactions id={notification.id} />
+              </div>
               <NotificationActions notification={notification} />
             </li>
           ))}
