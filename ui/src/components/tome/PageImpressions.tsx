@@ -6,13 +6,19 @@ import { useState } from "react";
 import { UserCardButton } from "@/components/tome/UserCard";
 import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
 import { personByHandle } from "@/components/tome/people";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 /**
  * Who has seen a page since it was updated.
  *
- * The same card a notification's "Learn more" opens onto: a count, the shape
- * of the last few days, and the people who read it. The names are the
- * prototype's own, and the count is the one the notification already stated.
+ * A window, opened from the header or from a notification's "Learn more":
+ * a count, the shape of the last few days, and the people who read it.
  */
 
 const VIEWERS = [
@@ -24,7 +30,13 @@ const VIEWERS = [
 
 const POINTS = [8, 10, 9, 12, 11, 14, 18, 16, 22, 48];
 
-export function PageImpressions() {
+export function PageImpressions({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const [more, setMore] = useState(false);
   const width = 280;
   const height = 72;
@@ -38,15 +50,13 @@ export function PageImpressions() {
   const lastY = height - (POINTS[POINTS.length - 1] / 56) * height;
 
   return (
-    <section
-      className="mx-8 mt-6 max-w-sm rounded-xl border border-border bg-card p-4 shadow-sm"
-      data-tour="page-impressions"
-    >
-      <header className="flex items-center justify-between text-sm">
-        <h2 className="font-semibold">Analytics</h2>
-        <span className="text-muted-foreground">Views</span>
-      </header>
-      <p className="mt-4 text-xl font-semibold tracking-tight">5 impressions</p>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-sm" data-tour="page-impressions">
+      <DialogHeader>
+        <DialogTitle>Analytics</DialogTitle>
+        <DialogDescription>Views</DialogDescription>
+      </DialogHeader>
+      <p className="text-xl font-semibold tracking-tight">5 impressions</p>
       <p className="mt-1 text-sm text-muted-foreground">5 people have seen this update</p>
       <div className="relative mt-4">
         <svg viewBox={`0 0 ${width} ${height}`} className="h-16 w-full" aria-hidden="true">
@@ -102,6 +112,7 @@ export function PageImpressions() {
       >
         {more ? "Hide insights" : "View more insights"}
       </button>
-    </section>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -1118,12 +1118,14 @@ export function WikiPageView({
                   Delete and Cancel, splitting the one group in the row whose
                   members really do belong together. */}
               <NameHover names={VIEWER_NAMES}>
-                <span
-                  tabIndex={0}
-                  className="cursor-default rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground"
+                <button
+                  type="button"
+                  aria-pressed={showImpressions}
+                  onClick={() => setShowImpressions((open) => !open)}
+                  className="rounded-md border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
                   5 impressions
-                </span>
+                </button>
               </NameHover>
               <PageNotifyMenu value={notify} onChange={setNotify} disabled={saving} />
               {/* The three things that end the edit, kept as one cluster at
@@ -1351,7 +1353,6 @@ export function WikiPageView({
               />
             ) : !isEditing ? (
               <>
-                {showImpressions ? <PageImpressions /> : null}
                 <MarkdownRenderer
                 content={body}
                 variant="final"
@@ -1415,6 +1416,7 @@ export function WikiPageView({
           }));
         }}
       />
+      <PageImpressions open={showImpressions} onOpenChange={setShowImpressions} />
       <TomeMediaInsertDialog
         open={mediaOpen}
         onOpenChange={setMediaOpen}

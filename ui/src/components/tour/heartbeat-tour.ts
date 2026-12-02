@@ -102,7 +102,7 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
     unavailable: NO_PAGE,
     title: "Five impressions, and who they were",
     body:
-      "5 impressions sits by Dynamic and Edit, and it stays while you edit. Rest on it for the names. It also opens the count and the last few days.",
+      "5 impressions sits by Dynamic and Edit, and it stays while you edit. Rest on it for the names. It opens a window with the count, the last few days, and who read the update.",
   },
   {
     id: "worklogs",
