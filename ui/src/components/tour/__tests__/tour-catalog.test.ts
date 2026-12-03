@@ -14,6 +14,7 @@ describe("the catalogue", () => {
     expect(TOURS.map((tour) => tour.id)).toEqual([
       "heartbeat",
       "general",
+      "functions",
       "sections",
       "sources",
       "editing",
