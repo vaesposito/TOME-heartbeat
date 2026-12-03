@@ -275,63 +275,78 @@ export function MedalArt({
 
 export function StreakArt({ className }: { className?: string }) {
   const uid = useId().replace(/:/g, "");
-  // Three visits this week, each a light standing on the path.
-  const walked = "M 28 98 L 92 98 L 140 62 L 204 62 L 252 94 L 312 70";
+  // Three visits this week. The path climbs through them and fades where it has not been walked.
+  const walked = "M 24 102 C 48 102 58 98 78 96 C 112 90 142 76 176 68 C 220 58 252 50 286 46";
+  const ahead = "M 286 46 C 314 42 328 36 344 30";
+  const lights: ReadonlyArray<readonly [number, number, number]> = [
+    [78, 96, 4.2],
+    [176, 68, 5],
+    [286, 46, 6.2],
+  ];
   return (
     <svg viewBox="0 0 360 128" className={className} aria-hidden="true">
       <defs>
+        <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#101826" />
+          <stop offset="100%" stopColor="#07090E" />
+        </linearGradient>
         <linearGradient id={`${uid}-lit`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="#C9A36A" />
-          <stop offset="70%" stopColor="#F6D7A2" />
+          <stop offset="55%" stopColor="#F6D7A2" />
           <stop offset="100%" stopColor="#FFF7E8" />
         </linearGradient>
-        <filter id={`${uid}-glow`} x="-40%" y="-80%" width="180%" height="260%">
-          <feGaussianBlur stdDeviation="2" result="blur" />
+        <radialGradient id={`${uid}-ground`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#1A2A40" />
+          <stop offset="100%" stopColor="#1A2A40" stopOpacity="0" />
+        </radialGradient>
+        <filter id={`${uid}-glow`} x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="2.2" result="blur" />
           <feMerge>
             <feMergeNode in="blur" />
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
       </defs>
-      <rect width="360" height="128" rx="18" fill="#07090E" />
-      <circle cx="36" cy="22" r="0.8" fill="#D6DEEA" />
-      <circle cx="84" cy="16" r="0.6" fill="#D6DEEA" />
-      <circle cx="140" cy="28" r="0.7" fill="#9CC4F0" />
-      <circle cx="196" cy="14" r="0.8" fill="#D6DEEA" />
-      <circle cx="250" cy="24" r="0.6" fill="#F6D7A2" />
-      <circle cx="310" cy="18" r="0.8" fill="#D6DEEA" />
-      <circle cx="338" cy="34" r="0.6" fill="#9CC4F0" />
+      <rect width="360" height="128" rx="18" fill={`url(#${uid}-sky)`} />
+      <ellipse cx="180" cy="108" rx="150" ry="28" fill={`url(#${uid}-ground)`} />
+      <circle cx="40" cy="22" r="0.8" fill="#D6DEEA" />
+      <circle cx="92" cy="16" r="0.6" fill="#D6DEEA" />
+      <circle cx="154" cy="26" r="0.7" fill="#9CC4F0" />
+      <circle cx="214" cy="14" r="0.8" fill="#D6DEEA" />
+      <circle cx="268" cy="24" r="0.6" fill="#F6D7A2" />
+      <circle cx="322" cy="18" r="0.8" fill="#D6DEEA" />
       <path
-        d="M 312 70 L 344 46"
+        d={ahead}
         fill="none"
-        stroke="#3A4A5C"
-        strokeWidth="10"
+        stroke="#8AA0B8"
+        strokeWidth="2"
         strokeLinecap="round"
-        strokeDasharray="2 10"
+        strokeDasharray="1.5 7"
+        opacity="0.85"
       />
       <path
         d={walked}
         fill="none"
-        stroke="#1A2633"
-        strokeWidth="16"
+        stroke="#F6D7A2"
+        strokeWidth="9"
         strokeLinecap="round"
-        strokeLinejoin="round"
+        opacity="0.16"
       />
       <path
         d={walked}
         fill="none"
         stroke={`url(#${uid}-lit)`}
-        strokeWidth="3.5"
+        strokeWidth="2.75"
         strokeLinecap="round"
-        strokeLinejoin="round"
         filter={`url(#${uid}-glow)`}
       />
-      <g filter={`url(#${uid}-glow)`}>
-        <circle cx="92" cy="98" r="5" fill="#F6D7A2" />
-        <circle cx="204" cy="62" r="5.5" fill="#FFE7C2" />
-        <circle cx="312" cy="70" r="7" fill="#FFF7E8" />
-        <circle cx="312" cy="70" r="3" fill="#F6D7A2" />
-      </g>
+      {lights.map(([x, y, r]) => (
+        <g key={`${x}-${y}`} filter={`url(#${uid}-glow)`}>
+          <circle cx={x} cy={y} r={r + 3.5} fill="#F6D7A2" opacity="0.22" />
+          <circle cx={x} cy={y} r={r} fill="#FFF7E8" />
+          <circle cx={x} cy={y} r={r * 0.45} fill="#F6D7A2" />
+        </g>
+      ))}
     </svg>
   );
 }
