@@ -52,16 +52,6 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
       "Post the review link to this space's address. TOME creates one page from the content, then the comments.",
   },
   {
-    id: "api",
-    anchor: "custom-api",
-    route: (subject) =>
-      subject.slug ? `/projects/${subject.slug}/tome/sources/api` : null,
-    unavailable: NO_PROJECT,
-    title: "API source",
-    body:
-      "Name the endpoint. What comes back is the link, the content, and the comments, written up as the same page.",
-  },
-  {
     id: "kudos",
     anchor: "notification-kudos",
     opens: ["notifications-bell"],
