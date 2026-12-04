@@ -62,10 +62,12 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
   {
     id: "amplify",
     anchor: "notification-amplify",
+    waitingAnchor: "notifications-bell",
     opens: ["notifications-bell"],
+    hint: "Open the bell. 1 click amplify is the megaphone on a notification. Contact via Webex is the chat beside it.",
     title: "1 click amplify",
     body:
-      "One click shares it with your pod. Amplify opens the people, and you can send it to the whole pod or the ones you pick.",
+      "1 click amplify shares it with your pod. Contact via Webex is the chat beside it, and one click opens a conversation with the owner.",
   },
   {
     id: "page-reactions",
@@ -101,7 +103,7 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
     opens: ["notifications-bell"],
     title: "One click \"ask in webex\"",
     body:
-      "One click opens a chat with the owner in Webex.",
+      "Contact via Webex. One click opens a chat with the owner.",
   },
   {
     id: "role",
