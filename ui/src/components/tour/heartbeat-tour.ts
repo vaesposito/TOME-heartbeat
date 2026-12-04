@@ -89,15 +89,6 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
       "5 impressions sits by Dynamic and Edit, and it stays while you edit. Rest on it for the names. It opens a window with the count, the last few days, and who read the update.",
   },
   {
-    id: "followers",
-    anchor: "home-followers",
-    route: (subject) => (subject.slug ? `/projects/${subject.slug}/tome` : null),
-    unavailable: NO_PROJECT,
-    title: "The count stays, the names rest on it",
-    body:
-      "On the overview, how many people are following stays in the team card. Rest on the count and their names appear. The same two counts, following and viewed, sit on every notification.",
-  },
-  {
     id: "webex",
     anchor: "notification-webex",
     opens: ["notifications-bell"],

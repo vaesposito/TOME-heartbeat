@@ -10,7 +10,6 @@ describe("the heartbeat walkthrough", () => {
       "amplify",
       "page-reactions",
       "impressions",
-      "followers",
       "webex",
       "role",
       "author",
