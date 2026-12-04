@@ -6,6 +6,7 @@ import { WelcomeAvatar } from "@/components/projects/WelcomeAvatar";
 import { gateNear, GATES, RACE_LENGTH, startRace, stepRace, type RaceState } from "@/components/projects/medal-race";
 import { medalById, type MedalTier } from "@/components/tome/medals";
 import { sameMedal, type Person } from "@/components/tome/people";
+import { TOUR_STATE_KEY } from "@/components/tour/tour";
 import {
   Dialog,
   DialogContent,
@@ -19,6 +20,18 @@ import {
  *
  * The race is a trail of gates. Jump yours. They jump theirs, and miss two.
  */
+
+/** The walkthrough card sits outside this dialog, so a press on it must not close the race. */
+function raceStaysForTour(event: { preventDefault: () => void }): void {
+  if (typeof window === "undefined") return;
+  try {
+    const raw = window.sessionStorage.getItem(TOUR_STATE_KEY);
+    if (!raw) return;
+    if ((JSON.parse(raw) as { tour?: string }).tour === "heartbeat") event.preventDefault();
+  } catch {
+    // A tour that cannot be read is not one to hold the race open for.
+  }
+}
 
 const STARS: ReadonlyArray<readonly [number, number]> = [
   [8, 10],
@@ -53,6 +66,7 @@ export function MedalCompany({
           setOpen((current) => !current);
           setRival(null);
         }}
+        data-tour="medal-company"
         className="text-sm font-medium text-foreground underline decoration-foreground/40 underline-offset-2 hover:decoration-foreground"
       >
         See who else has {label}
@@ -77,6 +91,8 @@ export function MedalCompany({
                 <button
                   type="button"
                   aria-label={`Race ${person.name}`}
+                  data-tour="medal-race"
+                  data-tour-undo="medal-race-dismiss"
                   onClick={() => setRival(person)}
                   className="rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
                 >
@@ -92,6 +108,10 @@ export function MedalCompany({
           <DialogContent
             className="max-w-3xl"
             style={{ width: "min(56rem, calc(100vw - 2rem))", maxWidth: "56rem" }}
+            dismissTour="medal-race-dismiss"
+            onPointerDownOutside={raceStaysForTour}
+            onFocusOutside={raceStaysForTour}
+            onInteractOutside={raceStaysForTour}
           >
             <DialogHeader>
               <DialogTitle>Race {rival.name}</DialogTitle>
@@ -250,7 +270,7 @@ function MedalRace({
   }
 
   return (
-    <div className="mt-1">
+    <div className="mt-1" data-tour="medal-race-board">
       <div className="flex justify-end">
         <button type="button" onClick={onBack} className="text-xs text-muted-foreground hover:text-foreground">
           Back

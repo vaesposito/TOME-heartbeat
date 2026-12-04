@@ -14,6 +14,7 @@ describe("the heartbeat walkthrough", () => {
       "role",
       "author",
       "medal",
+      "easter-egg",
       "streak",
       "look",
     ]);
@@ -25,5 +26,11 @@ describe("the heartbeat walkthrough", () => {
     expect(HEARTBEAT_TOUR.find((step) => step.id === "push-app")?.route?.(subject)).toBe("/projects");
     expect(HEARTBEAT_TOUR.find((step) => step.id === "webhook")?.route?.(subject)).toBeNull();
     expect(HEARTBEAT_TOUR.find((step) => step.id === "push-app")?.opens).toEqual(["hub-mcp"]);
+    expect(HEARTBEAT_TOUR.find((step) => step.id === "easter-egg")?.route?.(subject)).toBe("/profile");
+    expect(HEARTBEAT_TOUR.find((step) => step.id === "easter-egg")?.opens).toEqual([
+      "medal-company",
+      "medal-race",
+    ]);
+    expect(HEARTBEAT_TOUR.find((step) => step.id === "easter-egg")?.title).toBe("Easter egg");
   });
 });

@@ -119,7 +119,16 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
     route: () => "/profile",
     title: "Medal tiers",
     body:
-      "Silver is where this prototype signs you in. Gold is the next disc: steward a space, and publish a gist or a standup. A path runs behind the four medals and stops where you are. See who else has this medal, and race one of them over the gates. Arrows jump.",
+      "Silver is where this prototype signs you in. Gold is the next disc: steward a space, and publish a gist or a standup. A path runs behind the four medals and stops where you are.",
+  },
+  {
+    id: "easter-egg",
+    anchor: "medal-race-board",
+    opens: ["medal-company", "medal-race"],
+    route: () => "/profile",
+    title: "Easter egg",
+    body:
+      "See who else has Silver. Race one of them over the gates. Arrows jump.",
   },
   {
     id: "streak",
