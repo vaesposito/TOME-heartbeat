@@ -2,9 +2,9 @@
  * The heartbeat walkthrough, in the order of the four rows.
  *
  * Effortless habit loop, then the social feed, then who is here, then
- * the medal. Each step keeps the control it already had. Kudos, amplify,
- * and Webex are ringed and not pressed: kudos is kept, amplify opens a
- * panel, and Webex leaves for a chat.
+ * the medal. Kudos, amplify, and chat on Webex share one step. The bell
+ * opens. The three controls are ringed and not pressed: kudos is kept,
+ * amplify opens a panel, and Webex leaves for a chat.
  */
 
 import type { TourStep } from "@/components/tour/tour";
@@ -52,22 +52,14 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
       "Post the review link to this space's address. TOME creates one page from the content, then the comments.",
   },
   {
-    id: "kudos",
-    anchor: "notification-kudos",
-    opens: ["notifications-bell"],
-    title: "Kudos",
-    body:
-      "Kudos says it was well done. The 🙌 stays on the notification, in this browser.",
-  },
-  {
     id: "amplify",
-    anchor: "notification-amplify",
+    anchor: "notification-actions",
     waitingAnchor: "notifications-bell",
     opens: ["notifications-bell"],
-    hint: "Open the bell. 1 click amplify is the megaphone on a notification. Chat on Webex is beside it.",
-    title: "1 click amplify, chat on Webex",
+    hint: "Open the bell. Kudos, 1 click amplify, and chat on Webex sit on a notification.",
+    title: "Kudos, 1 click amplify, chat on Webex",
     body:
-      "1 click amplify shares it with your pod. Chat on Webex is beside it, and one click opens a conversation with the owner.",
+      "Kudos says it was well done. The 🙌 stays on the notification, in this browser. 1 click amplify shares it with your pod. Chat on Webex is beside it, and one click opens a conversation with the owner.",
   },
   {
     id: "page-reactions",
@@ -87,14 +79,6 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
     title: "\"Who has seen\"",
     body:
       "5 impressions sits by Dynamic and Edit, and it stays while you edit. Rest on it for the names. It opens a window with the count, the last few days, and who read the update.",
-  },
-  {
-    id: "webex",
-    anchor: "notification-webex",
-    opens: ["notifications-bell"],
-    title: "One click \"ask in webex\"",
-    body:
-      "Contact via Webex. One click opens a chat with the owner.",
   },
   {
     id: "role",

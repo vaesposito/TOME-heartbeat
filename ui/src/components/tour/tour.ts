@@ -78,6 +78,7 @@ export type TourAnchor =
   | "notification-amplify"
   | "notification-kudos"
   | "notification-webex"
+  | "notification-actions"
   | "home-followers"
   | "page-author"
   | "page-impressions"

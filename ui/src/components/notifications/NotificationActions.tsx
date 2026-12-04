@@ -111,6 +111,7 @@ export function NotificationActions({
 
   return (
     <>
+      <span className="inline-flex items-center gap-1" data-tour="notification-actions">
       <Tooltip>
         <TooltipTrigger asChild>
           <button
@@ -174,6 +175,7 @@ export function NotificationActions({
         </TooltipTrigger>
         <TooltipContent side="bottom">Ask owner in Webex. Open a chat with the owner.</TooltipContent>
       </Tooltip>
+      </span>
       {shared ? <p className="basis-full text-xs text-foreground/80">{shared}</p> : null}
       {panel === "amplify" ? (
         <div className="mt-1 basis-full space-y-2 rounded-lg border border-border p-2">
