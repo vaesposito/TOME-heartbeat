@@ -73,6 +73,8 @@ export type TourAnchor =
   | "profile-save"
   | "notification-reactions"
   | "notification-amplify"
+  | "notification-kudos"
+  | "notification-webex"
   | "home-followers"
   | "page-author"
   | "page-impressions"

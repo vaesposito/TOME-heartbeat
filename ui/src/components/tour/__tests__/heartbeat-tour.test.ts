@@ -3,19 +3,21 @@ import { HEARTBEAT_TOUR } from "../heartbeat-tour";
 describe("the heartbeat walkthrough", () => {
   it("walks the heartbeat features and nothing past them", () => {
     expect(HEARTBEAT_TOUR.map((step) => step.id)).toEqual([
-      "look",
-      "streak",
-      "medal",
-      "role",
-      "reactions",
-      "followers",
-      "author",
-      "page-reactions",
-      "impressions",
       "worklogs",
+      "push-app",
       "webhook",
       "api",
-      "push-app",
+      "kudos",
+      "amplify",
+      "page-reactions",
+      "impressions",
+      "followers",
+      "webex",
+      "role",
+      "author",
+      "medal",
+      "streak",
+      "look",
     ]);
   });
 

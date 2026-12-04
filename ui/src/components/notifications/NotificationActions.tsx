@@ -136,6 +136,7 @@ export function NotificationActions({
             type="button"
             aria-pressed={kudos}
             aria-label={kudos ? "Kudos sent. This was well done." : "Kudos. This was well done."}
+            data-tour="notification-kudos"
             onClick={() => {
               writeKudos(notification.id);
               setKudos(true);
@@ -159,6 +160,7 @@ export function NotificationActions({
           <button
             type="button"
             aria-label="Ask owner in Webex. Open a chat with the owner."
+            data-tour="notification-webex"
             onClick={() => setPanel((current) => (current === "webex" ? null : "webex"))}
             className={cn(
               "inline-flex h-7 w-7 items-center justify-center rounded-full border border-border",

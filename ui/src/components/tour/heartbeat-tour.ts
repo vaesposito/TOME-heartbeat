@@ -1,8 +1,10 @@
 /**
- * The heartbeat walkthrough, and nothing else.
+ * The heartbeat walkthrough, in the order of the four rows.
  *
- * The look, the medal, the streak, and what you can do with a notification.
- * It does not teach the rail, sources, or how a page is saved.
+ * Effortless habit loop, then the social feed, then who is here, then
+ * the medal. Each step keeps the control it already had. Kudos, amplify,
+ * and Webex are ringed and not pressed: kudos is kept, amplify opens a
+ * panel, and Webex leaves for a chat.
  */
 
 import type { TourStep } from "@/components/tour/tour";
@@ -21,61 +23,59 @@ function page(subject: { slug: string | null; pagePath: string | null }): string
 
 export const HEARTBEAT_TOUR: readonly TourStep[] = [
   {
-    id: "look",
-    anchor: "profile-look",
-    title: "Your look stays in the corner",
-    body:
-      "The portrait and the motto, and nothing else. See more opens the profile, which is where the medal and the streak live.",
-  },
-  {
-    id: "streak",
-    anchor: "profile-streak",
-    route: () => "/profile",
-    title: "A streak is three lights",
-    body:
-      "Three visits this week are three lights on a path. The sentence under it is the same one the bell can congratulate you with.",
-  },
-  {
-    id: "medal",
-    anchor: "profile-medal",
-    route: () => "/profile",
-    title: "The medal is yours",
-    body:
-      "Silver is where this prototype signs you in. Gold is the next disc: steward a space, and publish a gist or a standup. A path runs behind the four medals and stops where you are. See who else has this medal, and race one of them over the gates. Arrows jump.",
-  },
-  {
-    id: "role",
-    anchor: "profile-role",
-    route: () => "/profile",
-    title: "A role follows your name",
-    body:
-      "Write what you do. After you save, it shows beside your name on the overview, on your card, and on your worklog.",
-  },
-  {
-    id: "reactions",
-    anchor: "notification-reactions",
-    opens: ["notifications-bell"],
-    title: "Answer it without leaving",
-    body:
-      "A like means you agree. A heart means it mattered. A rocket means it should travel. Amplify shares it with your pod, Kudos says it was well done, and Ask owner opens Webex.",
-  },
-  {
-    id: "followers",
-    anchor: "home-followers",
-    route: (subject) => (subject.slug ? `/projects/${subject.slug}/tome` : null),
+    id: "worklogs",
+    anchor: "section-worklogs",
+    route: (subject) =>
+      subject.slug ? `/projects/${subject.slug}/tome/worklogs` : null,
     unavailable: NO_PROJECT,
-    title: "The count stays, the names rest on it",
+    title: "Quick worklogs",
     body:
-      "On the overview, how many people are following stays in the team card. Rest on the count and their names appear. The same two counts, following and viewed, sit on every notification.",
+      "Each person starts closed: a name, a role, and how much they wrote. Open a row to read the log.",
   },
   {
-    id: "author",
-    anchor: "page-author",
-    route: page,
-    unavailable: NO_PAGE,
-    title: "Who wrote it sits under the title",
+    id: "push-app",
+    anchor: "hub-push-app",
+    opens: ["hub-mcp"],
+    route: () => "/projects",
+    title: "\"Push to TOME\" app",
     body:
-      "Edited by starts closed. Open it for the role, the motto, the medal, and the spaces they hold. Each space is a link.",
+      "Use TOME opens it. Push-to-TOME is the app for sending work in from outside.",
+  },
+  {
+    id: "webhook",
+    anchor: "custom-webhook",
+    route: (subject) =>
+      subject.slug ? `/projects/${subject.slug}/tome/sources/webhook` : null,
+    unavailable: NO_PROJECT,
+    title: "Custom Webhook / API source",
+    body:
+      "Post the review link to this space's address. TOME creates one page from the content, then the comments.",
+  },
+  {
+    id: "api",
+    anchor: "custom-api",
+    route: (subject) =>
+      subject.slug ? `/projects/${subject.slug}/tome/sources/api` : null,
+    unavailable: NO_PROJECT,
+    title: "API source",
+    body:
+      "Name the endpoint. What comes back is the link, the content, and the comments, written up as the same page.",
+  },
+  {
+    id: "kudos",
+    anchor: "notification-kudos",
+    opens: ["notifications-bell"],
+    title: "Kudos",
+    body:
+      "Kudos says it was well done. The 🙌 stays on the notification, in this browser.",
+  },
+  {
+    id: "amplify",
+    anchor: "notification-amplify",
+    opens: ["notifications-bell"],
+    title: "1 click amplify",
+    body:
+      "One click shares it with your pod. Amplify opens the people, and you can send it to the whole pod or the ones you pick.",
   },
   {
     id: "page-reactions",
@@ -92,47 +92,65 @@ export const HEARTBEAT_TOUR: readonly TourStep[] = [
     opens: ["page-impressions-toggle"],
     route: page,
     unavailable: NO_PAGE,
-    title: "Five impressions, and who they were",
+    title: "\"Who has seen\"",
     body:
       "5 impressions sits by Dynamic and Edit, and it stays while you edit. Rest on it for the names. It opens a window with the count, the last few days, and who read the update.",
   },
   {
-    id: "worklogs",
-    anchor: "section-worklogs",
-    route: (subject) =>
-      subject.slug ? `/projects/${subject.slug}/tome/worklogs` : null,
+    id: "followers",
+    anchor: "home-followers",
+    route: (subject) => (subject.slug ? `/projects/${subject.slug}/tome` : null),
     unavailable: NO_PROJECT,
-    title: "Worklogs are one log per person",
+    title: "The count stays, the names rest on it",
     body:
-      "Each person starts closed: a name, a role, and how much they wrote. Open a row to read the log.",
+      "On the overview, how many people are following stays in the team card. Rest on the count and their names appear. The same two counts, following and viewed, sit on every notification.",
   },
   {
-    id: "webhook",
-    anchor: "custom-webhook",
-    route: (subject) =>
-      subject.slug ? `/projects/${subject.slug}/tome/sources/webhook` : null,
-    unavailable: NO_PROJECT,
-    title: "A webhook writes a page",
+    id: "webex",
+    anchor: "notification-webex",
+    opens: ["notifications-bell"],
+    title: "One click \"ask in webex\"",
     body:
-      "Post the review link to this space's address. TOME creates one page from the content, then the comments.",
+      "One click opens a chat with the owner in Webex.",
   },
   {
-    id: "api",
-    anchor: "custom-api",
-    route: (subject) =>
-      subject.slug ? `/projects/${subject.slug}/tome/sources/api` : null,
-    unavailable: NO_PROJECT,
-    title: "An API reads the same page",
+    id: "role",
+    anchor: "profile-role",
+    route: () => "/profile",
+    title: "A role follows your name",
     body:
-      "Name the endpoint. What comes back is the link, the content, and the comments, written up as the same page.",
+      "Write what you do. After you save, it shows beside your name on the overview, on your card, and on your worklog.",
   },
   {
-    id: "push-app",
-    anchor: "hub-push-app",
-    opens: ["hub-mcp"],
-    route: () => "/projects",
-    title: "Push to the TOME app",
+    id: "author",
+    anchor: "page-author",
+    route: page,
+    unavailable: NO_PAGE,
+    title: "Ownership cards",
     body:
-      "Use TOME opens it. Push-to-TOME is the app for sending work in from outside.",
+      "Edited by starts closed. Open it for the role, the motto, the medal, and the spaces they hold. Each space is a link.",
+  },
+  {
+    id: "medal",
+    anchor: "profile-medal",
+    route: () => "/profile",
+    title: "Medal tiers",
+    body:
+      "Silver is where this prototype signs you in. Gold is the next disc: steward a space, and publish a gist or a standup. A path runs behind the four medals and stops where you are. See who else has this medal, and race one of them over the gates. Arrows jump.",
+  },
+  {
+    id: "streak",
+    anchor: "profile-streak",
+    route: () => "/profile",
+    title: "Workweek streak",
+    body:
+      "Three visits this week are three lights on a path. The sentence under it is the same one the bell can congratulate you with.",
+  },
+  {
+    id: "look",
+    anchor: "profile-look",
+    title: "Avatars",
+    body:
+      "The portrait in the corner is the one you chose. On the profile, the six looks sit with the motto.",
   },
 ];
